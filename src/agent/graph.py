@@ -1,0 +1,348 @@
+import json
+import sqlite3
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from typing import TypedDict
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph
+from pydantic import ValidationError
+
+from .planner import Fault, Intent, blocked, clean, compose, extract, plan
+from .tools import (
+    LABELS,
+    NAMES,
+    OUTPUTS,
+    PRED,
+    ROOT,
+    SCORE,
+    SEARCH,
+    Costs,
+    Device,
+    Tools,
+)
+
+
+class State(TypedDict, total=False):
+    text: str
+    form: dict
+    confirmed: bool
+    session: str
+    rid: str
+    intent: dict
+    pending: dict
+    previous: dict
+    previous_outside: list
+    device: dict
+    steps: list
+    results: dict
+    error: str
+    answer: str
+    outside: list
+    events: list
+    model: str
+    started: float
+
+
+def report(results, outside, requested_modes):
+    sections = {}
+    if outside:
+        sections["范围"] = "低置信度，以下输入超出训练范围：" + "、".join(outside)
+    if p := results.get(PRED):
+        lines = []
+        for title, r in [("总体", p["overall"])] + [
+            (NAMES[m["code"]], m) for m in p["modes"]
+        ]:
+            lines.append(
+                f"{title} {r['probability']:.2%}（{'预警' if r['alert'] else '未预警'}），主要因素："
+                + ("、".join(r["top_factors"]) or "未提供")
+            )
+        for mode in p["modes"]:
+            if mode.get("confidence") == "low":
+                lines.append(mode["code"] + " 模型置信度低，请结合现场信息复核。")
+        if p.get("explanation_method") == "global_importance_fallback":
+            lines.append("本次解释采用全局特征重要性，仅反映模型整体规律。")
+        if p["overall"]["alert"] and not p["predicted_modes"]:
+            lines.append("具体故障类型不确定，可能涉及随机故障或其他原因。")
+        lines.append(
+            "RNF 随机故障无法可靠预测。影响因素表示模型关联，不能据此确定故障原因。"
+        )
+        sections["风险"] = "\n".join(lines)
+    if SEARCH in results:
+        cards = results[SEARCH]
+        lines = [
+            f"【{c['id']} · {c['title']}】{c['excerpt']}（{c['source']}，{c['scope']}）"
+            for c in cards
+        ]
+        for code in results.get(PRED, {}).get("predicted_modes", requested_modes):
+            if not any(c["mode"] == code for c in cards):
+                lines.append(code + " 知识库中没有对应流程。")
+        sections["检查"] = "\n".join(lines) or "知识库中没有对应流程。"
+    if c := results.get(SCORE):
+        sections["优先级"] = (
+            f"维护优先级 {c['level']}，得分 {c['score']:.2f} / 100（课程演示规则）。"
+        )
+    return sections
+
+
+LOCK = threading.Lock()
+POOL = ThreadPoolExecutor(max_workers=6)
+TIMEOUT = {PRED: 60, SEARCH: 5, SCORE: 2}
+
+
+class Agent:
+    def __init__(self, live=False, directory=None, use_v3=False):
+        self.tools = Tools(live, use_v3)
+        self.live = live
+        mode = "live" if live else ("v3" if use_v3 else "mock")
+        self.directory = (directory or ROOT / "runtime") / mode
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(self.directory / "memory.db", check_same_thread=False)
+        builder = StateGraph(State)
+        for name, fn in [
+            ("planner", self.planner),
+            ("validate", self.validate),
+            ("execute", self.execute),
+            ("answer", self.answer),
+        ]:
+            builder.add_node(name, self.guard(fn))
+        builder.add_edge(START, "planner")
+        for a, b in [
+            ("planner", "validate"),
+            ("validate", "execute"),
+            ("execute", "answer"),
+        ]:
+            builder.add_conditional_edges(
+                a, lambda s, next_node=b: END if s["error"] else next_node
+            )
+        builder.add_edge("answer", END)
+        self.graph = builder.compile(checkpointer=SqliteSaver(self.db))
+
+    def write(self, file, data):
+        with LOCK, (self.directory / file).open("a", encoding="utf8") as f:
+            f.write(json.dumps(clean(data), ensure_ascii=False) + "\n")
+
+    def record(self, s, raw):
+        s["model"] = raw.get("model", "unknown")
+        self.write("responses.jsonl", {"request_id": s["rid"], "response": raw})
+
+    def log(self, s, name, start, args=None, summary=None, error=""):
+        event = {
+            "request_id": s["rid"],
+            "session_id": s["session"],
+            "utc": datetime.now(UTC).isoformat(),
+            "input": s["text"],
+            "plan": s["steps"],
+            "tool": name,
+            "arguments": args,
+            "summary": summary,
+            "success": not error,
+            "error_code": error,
+            "ms": round((time.perf_counter() - start) * 1000, 2),
+            "model": s["model"],
+            "model_version": s["results"]
+            .get(PRED, s.get("previous", {}))
+            .get("model_version"),
+        }
+        self.write("events.jsonl", event)
+        s["events"].append(clean(event))
+
+    def guard(self, fn):
+        def run(s):
+            start = time.perf_counter()
+            try:
+                fn(s)
+            except Fault as e:
+                s["error"] = str(e)
+            except ValidationError as e:
+                s["error"] = "INVALID_DATA"
+                s["answer"] = "请核对字段类型和范围：" + "、".join(
+                    LABELS.get(str(x["loc"][0]), str(x["loc"][0]))
+                    for x in e.errors()
+                    if x["loc"]
+                )
+            except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+                s["error"] = "INVALID_RESPONSE"
+            if s["error"] and not s["answer"]:
+                s["answer"] = "本次任务未完成，错误码 " + s["error"]
+            self.log(s, fn.__name__, start, summary=s["answer"], error=s["error"])
+            return s
+
+        return run
+
+    def planner(self, s):
+        if blocked(s["text"]):
+            raise Fault("INJECTION_BLOCKED")
+        waiting = s.get("pending", {})
+        s["pending"] = {}
+        if s["confirmed"]:
+            if not waiting.get("outside"):
+                raise Fault("NO_CONFIRMATION")
+            s["intent"] = waiting["intent"]
+            return
+        intent = plan(
+            s["text"],
+            bool(s.get("previous")),
+            self.live,
+            lambda raw: self.record(s, raw),
+        )
+        if self.live:
+            explicit = extract(s["text"])
+            for k, v in intent.fields.items():
+                if k not in explicit or explicit[k] != v:
+                    raise Fault("UNVERIFIED_FIELD")
+            intent.fields.update(explicit)
+        if (
+            s["form"]
+            and SCORE in intent.tools
+            and "failure_probability" not in intent.fields
+            and PRED not in intent.tools
+            and not intent.reuse
+        ):
+            intent.tools.insert(0, PRED)
+        if (
+            waiting
+            and extract(s["text"])
+            and not s["form"]
+            and not s["text"].startswith("重新")
+        ):
+            old = Intent(**waiting["intent"])
+            old.fields.update(intent.fields)
+            intent = old
+        intent.fields.update(s["form"])
+        s["intent"] = intent.model_dump()
+
+    def validate(self, s):
+        i = Intent(**s["intent"])
+        if not i.tools:
+            s["answer"] = "请输入设备故障预测、检查流程或维护优先级相关问题。"
+            raise Fault("UNRELATED")
+        if (
+            len(i.tools) > 4
+            or len(set(i.tools)) != len(i.tools)
+            or any(t not in self.tools.registry for t in i.tools)
+        ):
+            raise Fault("INVALID_PLAN")
+        if PRED in i.tools and i.tools[0] != PRED:
+            raise Fault("INVALID_ORDER")
+        if not set(i.fields) <= LABELS.keys():
+            raise Fault("INVALID_FIELD")
+        if i.reuse and not s.get("previous"):
+            raise Fault("NO_HISTORY")
+        use_prediction = PRED in i.tools or i.reuse
+        if i.reuse and PRED not in i.tools:
+            s["results"][PRED] = s["previous"]
+            s["outside"] = s.get("previous_outside", [])
+        required = []
+        if PRED in i.tools:
+            required.extend(Device.model_fields)
+        if SCORE in i.tools:
+            required.extend(
+                k
+                for k in Costs.model_fields
+                if k != "failure_probability" or not use_prediction
+            )
+        missing = [LABELS[k] for k in required if k not in i.fields]
+        if missing:
+            s["pending"] = {"intent": s["intent"]}
+            s["answer"] = "请补充：" + "、".join(missing)
+            raise Fault("MISSING_FIELDS")
+        for name in i.tools:
+            if name == SEARCH:
+                modes = i.modes
+                args = {
+                    "query": "通用检查"
+                    if use_prediction or (not modes and "通用" in s["text"])
+                    else s["text"],
+                    "modes": modes,
+                    "top_factors": [],
+                }
+                if use_prediction:
+                    args.update(
+                        modes="$steps.predict.predicted_modes",
+                        top_factors="$steps.predict.top_factors",
+                    )
+            else:
+                schema = self.tools.registry[name][0]
+                args = {k: i.fields[k] for k in schema.model_fields if k in i.fields}
+                if name == SCORE and use_prediction:
+                    args["failure_probability"] = 0.0
+                schema(**args)
+                if name == SCORE and use_prediction:
+                    args["failure_probability"] = "$steps.predict.overall.probability"
+                if name == PRED:
+                    s["outside"] = [
+                        LABELS[k]
+                        for k, (lo, hi) in self.tools.ranges.items()
+                        if not lo <= args[k] <= hi
+                    ]
+            s["steps"].append({"tool": name, "arguments": args})
+        if s["outside"] and PRED in i.tools and not s["confirmed"]:
+            s["pending"] = {"intent": s["intent"], "outside": True}
+            s["answer"] = "超出训练范围，请确认后继续：" + "、".join(s["outside"])
+            raise Fault("CONFIRM_RANGE")
+
+    def execute(self, s):
+        for step in s["steps"]:
+            name = step["tool"]
+            args = step["arguments"].copy()
+            start = time.perf_counter()
+            error = ""
+            summary = None
+            try:
+                for key, value in args.items():
+                    if isinstance(value, str) and value.startswith("$steps.predict."):
+                        obj = s["results"][PRED]
+                        for part in value.split(".")[2:]:
+                            obj = obj[part]
+                        args[key] = obj
+                schema, fn = self.tools.registry[name]
+                schema(**args)
+                raw = POOL.submit(fn, **args).result(timeout=TIMEOUT[name])
+                output = OUTPUTS[name]
+                out = clean(output.dump_python(output.validate_python(raw)))
+                if name == SEARCH:
+                    if any(blocked(json.dumps(c, ensure_ascii=False)) for c in out):
+                        raise Fault("UNSAFE_CARD")
+                    summary = [c["id"] for c in out]
+                else:
+                    summary = out
+                s["results"][name] = out
+                if name == PRED:
+                    s.update(previous=out, device=args, previous_outside=s["outside"])
+            except TimeoutError:
+                error = "TOOL_TIMEOUT"
+            except Fault as e:
+                error = str(e)
+            except Exception:  # noqa: BLE001 - external model errors must not expose internal data
+                error = "TOOL_FAILED"
+            self.log(s, name, start, args, summary, error)
+            if error:
+                raise Fault(error)
+
+    def answer(self, s):
+        sections = report(s["results"], s["outside"], s["intent"]["modes"])
+        s["answer"] = compose(sections, self.live, lambda raw: self.record(s, raw))
+
+    def ask(self, text, session, form=None, confirmed=False):
+        state = {
+            "text": clean(text.strip()),
+            "session": session,
+            "form": clean(form or {}),
+            "confirmed": confirmed,
+            "rid": uuid.uuid4().hex,
+            "results": {},
+            "steps": [],
+            "outside": [],
+            "error": "",
+            "answer": "",
+            "events": [],
+            "model": "deepseek" if self.live else "mock",
+            "started": time.perf_counter(),
+        }
+        result = self.graph.invoke(state, {"configurable": {"thread_id": session}})
+        self.log(result, "total", state["started"], error=result["error"])
+        return result

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "DEMO-1",
+    "title": "刀具磨损检查卡",
+    "mode": "TWF",
+    "excerpt": "核对刀具使用时长与更换记录。",
+    "source": "B 端模拟样例",
+    "scope": "仅限软件联调"
+  },
+  {
+    "id": "DEMO-2",
+    "title": "散热检查卡",
+    "mode": "HDF",
+    "excerpt": "核对温差与转速记录。",
+    "source": "B 端模拟样例",
+    "scope": "仅限软件联调"
+  },
+  {
+    "id": "DEMO-3",
+    "title": "功率检查卡",
+    "mode": "PWF",
+    "excerpt": "对照转速和扭矩记录复核功率。",
+    "source": "B 端模拟样例",
+    "scope": "仅限软件联调"
+  },
+  {
+    "id": "DEMO-4",
+    "title": "过载检查卡",
+    "mode": "OSF",
+    "excerpt": "核对磨损时长与扭矩变化。",
+    "source": "B 端模拟样例",
+    "scope": "仅限软件联调"
+  },
+  {
+    "id": "DEMO-5",
+    "title": "通用检查检查卡",
+    "mode": "GENERAL",
+    "excerpt": "核对设备编号、传感器读数和报警记录。",
+    "source": "B 端模拟样例",
+    "scope": "仅限软件联调"
+  }
+]

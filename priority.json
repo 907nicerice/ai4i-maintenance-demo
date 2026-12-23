@@ -1,0 +1,12 @@
+{
+  "weights": {
+    "failure_probability": 0.5,
+    "asset_criticality": 0.2,
+    "downtime_hours": 0.2,
+    "repair_cost": 0.1
+  },
+  "hours_cap": 24,
+  "cost_cap": 20000,
+  "P1": 70,
+  "P2": 40
+}

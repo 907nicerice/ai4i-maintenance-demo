@@ -1,0 +1,1033 @@
+{
+  "version": "ai4i-rf-v3",
+  "created_at": "2026-12-23T13:20:00+00:00",
+  "artifact": "models/ai4i_maintenance_bundle.joblib",
+  "artifact_sha256": "5bb1bc2e2ed249a75188995374c22e5d4f34f5915f79cdfe422f076d70f993da",
+  "random_seed": 42,
+  "feature_names": [
+    "air_temperature_k",
+    "process_temperature_k",
+    "rotational_speed_rpm",
+    "torque_nm",
+    "tool_wear_min",
+    "temperature_difference_k",
+    "power_w",
+    "wear_torque_product",
+    "type_H",
+    "type_L",
+    "type_M"
+  ],
+  "targets": {
+    "overall": {
+      "label_column": "Machine failure",
+      "threshold": 0.24303594230044342,
+      "sampling": {
+        "original_positive": 278,
+        "added_positive": 0,
+        "final_positive": 278,
+        "min_copies_per_source": 1,
+        "max_copies_per_source": 1
+      },
+      "metrics": {
+        "pr_auc": 0.9372201609699925,
+        "roc_auc": 0.9932642487046632,
+        "brier": 0.005431835475860529,
+        "precision": 0.9253731343283582,
+        "recall": 0.8857142857142857,
+        "f2": 0.8933717579250721,
+        "threshold": 0.24303594230044342,
+        "true_negatives": 1925,
+        "false_positives": 5,
+        "false_negatives": 8,
+        "true_positives": 62,
+        "predicted_positive": 67,
+        "actual_positive": 70,
+        "rows": 2000
+      },
+      "selected_max_depth": 8,
+      "calibration_coefficient": 1.1710725172420053,
+      "calibration_intercept": 0.3317934136394582,
+      "reliability": "high",
+      "oof_pr_auc_raw": 0.865653685346343,
+      "global_feature_importance": [
+        {
+          "feature": "wear_torque_product",
+          "display_name": "磨损扭矩乘积",
+          "importance": 0.24229468898691844
+        },
+        {
+          "feature": "power_w",
+          "display_name": "功率",
+          "importance": 0.236096069644185
+        },
+        {
+          "feature": "rotational_speed_rpm",
+          "display_name": "旋转速度",
+          "importance": 0.16875733704003304
+        },
+        {
+          "feature": "temperature_difference_k",
+          "display_name": "温差",
+          "importance": 0.14260861503833167
+        },
+        {
+          "feature": "torque_nm",
+          "display_name": "扭矩",
+          "importance": 0.11303676166576024
+        },
+        {
+          "feature": "tool_wear_min",
+          "display_name": "刀具磨损",
+          "importance": 0.026476238091439626
+        },
+        {
+          "feature": "type_L",
+          "display_name": "产品类型 L",
+          "importance": 0.024569967793727412
+        },
+        {
+          "feature": "air_temperature_k",
+          "display_name": "空气温度",
+          "importance": 0.020438394288119832
+        },
+        {
+          "feature": "type_M",
+          "display_name": "产品类型 M",
+          "importance": 0.012972936565935398
+        },
+        {
+          "feature": "process_temperature_k",
+          "display_name": "工艺温度",
+          "importance": 0.012605790300239068
+        },
+        {
+          "feature": "type_H",
+          "display_name": "产品类型 H",
+          "importance": 0.000143200585310268
+        }
+      ]
+    },
+    "TWF": {
+      "label_column": "TWF",
+      "threshold": 0.03885556587710631,
+      "sampling": {
+        "original_positive": 36,
+        "added_positive": 264,
+        "final_positive": 300,
+        "min_copies_per_source": 8,
+        "max_copies_per_source": 9
+      },
+      "metrics": {
+        "pr_auc": 0.11901022368591208,
+        "roc_auc": 0.9735175879396984,
+        "brier": 0.00464147782432848,
+        "precision": 0.07865168539325842,
+        "recall": 0.7,
+        "f2": 0.2713178294573643,
+        "threshold": 0.03885556587710631,
+        "true_negatives": 1908,
+        "false_positives": 82,
+        "false_negatives": 3,
+        "true_positives": 7,
+        "predicted_positive": 89,
+        "actual_positive": 10,
+        "rows": 2000
+      },
+      "selected_max_depth": "None",
+      "calibration_coefficient": 0.4400846488503615,
+      "calibration_intercept": -2.513365767476265,
+      "reliability": "low",
+      "oof_pr_auc_raw": 0.07525502921697456,
+      "global_feature_importance": [
+        {
+          "feature": "tool_wear_min",
+          "display_name": "刀具磨损",
+          "importance": 0.6761729564100031
+        },
+        {
+          "feature": "wear_torque_product",
+          "display_name": "磨损扭矩乘积",
+          "importance": 0.17443943667692657
+        },
+        {
+          "feature": "torque_nm",
+          "display_name": "扭矩",
+          "importance": 0.042743845566244346
+        },
+        {
+          "feature": "power_w",
+          "display_name": "功率",
+          "importance": 0.03875621240484882
+        },
+        {
+          "feature": "rotational_speed_rpm",
+          "display_name": "旋转速度",
+          "importance": 0.027635073939777318
+        },
+        {
+          "feature": "process_temperature_k",
+          "display_name": "工艺温度",
+          "importance": 0.013785331294406929
+        },
+        {
+          "feature": "temperature_difference_k",
+          "display_name": "温差",
+          "importance": 0.011656985634814505
+        },
+        {
+          "feature": "air_temperature_k",
+          "display_name": "空气温度",
+          "importance": 0.011100607219460703
+        },
+        {
+          "feature": "type_M",
+          "display_name": "产品类型 M",
+          "importance": 0.0024236445901457964
+        },
+        {
+          "feature": "type_L",
+          "display_name": "产品类型 L",
+          "importance": 0.0011484679554648054
+        },
+        {
+          "feature": "type_H",
+          "display_name": "产品类型 H",
+          "importance": 0.00013743830790716776
+        }
+      ]
+    },
+    "HDF": {
+      "label_column": "HDF",
+      "threshold": 0.38981605734912395,
+      "sampling": {
+        "original_positive": 88,
+        "added_positive": 212,
+        "final_positive": 300,
+        "min_copies_per_source": 3,
+        "max_copies_per_source": 4
+      },
+      "metrics": {
+        "pr_auc": 0.9962962962962962,
+        "roc_auc": 0.9999436841808864,
+        "brier": 0.000774203691011168,
+        "precision": 0.9285714285714286,
+        "recall": 0.9629629629629629,
+        "f2": 0.9558823529411765,
+        "threshold": 0.38981605734912395,
+        "true_negatives": 1971,
+        "false_positives": 2,
+        "false_negatives": 1,
+        "true_positives": 26,
+        "predicted_positive": 28,
+        "actual_positive": 27,
+        "rows": 2000
+      },
+      "selected_max_depth": "None",
+      "calibration_coefficient": 1.704727065594856,
+      "calibration_intercept": -1.5273993576708458,
+      "reliability": "high",
+      "oof_pr_auc_raw": 0.983468625568577,
+      "global_feature_importance": [
+        {
+          "feature": "temperature_difference_k",
+          "display_name": "温差",
+          "importance": 0.4189208434332851
+        },
+        {
+          "feature": "rotational_speed_rpm",
+          "display_name": "旋转速度",
+          "importance": 0.36650842820544316
+        },
+        {
+          "feature": "air_temperature_k",
+          "display_name": "空气温度",
+          "importance": 0.08240714596984229
+        },
+        {
+          "feature": "torque_nm",
+          "display_name": "扭矩",
+          "importance": 0.07463349645134018
+        },
+        {
+          "feature": "power_w",
+          "display_name": "功率",
+          "importance": 0.025881388110368393
+        },
+        {
+          "feature": "process_temperature_k",
+          "display_name": "工艺温度",
+          "importance": 0.024605577881278005
+        },
+        {
+          "feature": "wear_torque_product",
+          "display_name": "磨损扭矩乘积",
+          "importance": 0.0041349324751899725
+        },
+        {
+          "feature": "tool_wear_min",
+          "display_name": "刀具磨损",
+          "importance": 0.002082512584151962
+        },
+        {
+          "feature": "type_L",
+          "display_name": "产品类型 L",
+          "importance": 0.0007079076546997186
+        },
+        {
+          "feature": "type_H",
+          "display_name": "产品类型 H",
+          "importance": 6.480414328083254e-05
+        },
+        {
+          "feature": "type_M",
+          "display_name": "产品类型 M",
+          "importance": 5.296309112034178e-05
+        }
+      ]
+    },
+    "PWF": {
+      "label_column": "PWF",
+      "threshold": 0.38474537404032855,
+      "sampling": {
+        "original_positive": 75,
+        "added_positive": 225,
+        "final_positive": 300,
+        "min_copies_per_source": 4,
+        "max_copies_per_source": 4
+      },
+      "metrics": {
+        "pr_auc": 1.0,
+        "roc_auc": 1.0,
+        "brier": 3.1966949233696066e-05,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f2": 1.0,
+        "threshold": 0.38474537404032855,
+        "true_negatives": 1980,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_positives": 20,
+        "predicted_positive": 20,
+        "actual_positive": 20,
+        "rows": 2000
+      },
+      "selected_max_depth": 8,
+      "calibration_coefficient": 3.395477912514354,
+      "calibration_intercept": -0.6732802258637276,
+      "reliability": "high",
+      "oof_pr_auc_raw": 0.9999999999999999,
+      "global_feature_importance": [
+        {
+          "feature": "power_w",
+          "display_name": "功率",
+          "importance": 0.6313536975750295
+        },
+        {
+          "feature": "torque_nm",
+          "display_name": "扭矩",
+          "importance": 0.2587171732115934
+        },
+        {
+          "feature": "rotational_speed_rpm",
+          "display_name": "旋转速度",
+          "importance": 0.09660913164304033
+        },
+        {
+          "feature": "wear_torque_product",
+          "display_name": "磨损扭矩乘积",
+          "importance": 0.009114595896193551
+        },
+        {
+          "feature": "tool_wear_min",
+          "display_name": "刀具磨损",
+          "importance": 0.0018451886458677067
+        },
+        {
+          "feature": "air_temperature_k",
+          "display_name": "空气温度",
+          "importance": 0.00114023179669636
+        },
+        {
+          "feature": "process_temperature_k",
+          "display_name": "工艺温度",
+          "importance": 0.0005842457475378175
+        },
+        {
+          "feature": "temperature_difference_k",
+          "display_name": "温差",
+          "importance": 0.0004337421670863056
+        },
+        {
+          "feature": "type_M",
+          "display_name": "产品类型 M",
+          "importance": 0.00011636320316852672
+        },
+        {
+          "feature": "type_L",
+          "display_name": "产品类型 L",
+          "importance": 7.888070117422002e-05
+        },
+        {
+          "feature": "type_H",
+          "display_name": "产品类型 H",
+          "importance": 6.749412612250432e-06
+        }
+      ]
+    },
+    "OSF": {
+      "label_column": "OSF",
+      "threshold": 0.35015499380458426,
+      "sampling": {
+        "original_positive": 77,
+        "added_positive": 223,
+        "final_positive": 300,
+        "min_copies_per_source": 3,
+        "max_copies_per_source": 4
+      },
+      "metrics": {
+        "pr_auc": 1.0,
+        "roc_auc": 1.0,
+        "brier": 0.000136689804835504,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f2": 1.0,
+        "threshold": 0.35015499380458426,
+        "true_negatives": 1979,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_positives": 21,
+        "predicted_positive": 21,
+        "actual_positive": 21,
+        "rows": 2000
+      },
+      "selected_max_depth": 8,
+      "calibration_coefficient": 2.9382852728410302,
+      "calibration_intercept": -2.725596322471597,
+      "reliability": "high",
+      "oof_pr_auc_raw": 0.9946138657305147,
+      "global_feature_importance": [
+        {
+          "feature": "wear_torque_product",
+          "display_name": "磨损扭矩乘积",
+          "importance": 0.717141828314745
+        },
+        {
+          "feature": "tool_wear_min",
+          "display_name": "刀具磨损",
+          "importance": 0.10103007758919565
+        },
+        {
+          "feature": "torque_nm",
+          "display_name": "扭矩",
+          "importance": 0.08082547263880688
+        },
+        {
+          "feature": "power_w",
+          "display_name": "功率",
+          "importance": 0.06114050337035286
+        },
+        {
+          "feature": "type_L",
+          "display_name": "产品类型 L",
+          "importance": 0.01875807533109721
+        },
+        {
+          "feature": "rotational_speed_rpm",
+          "display_name": "旋转速度",
+          "importance": 0.010170965162948109
+        },
+        {
+          "feature": "type_M",
+          "display_name": "产品类型 M",
+          "importance": 0.007534881954333748
+        },
+        {
+          "feature": "process_temperature_k",
+          "display_name": "工艺温度",
+          "importance": 0.0013759338007813355
+        },
+        {
+          "feature": "air_temperature_k",
+          "display_name": "空气温度",
+          "importance": 0.0013232798578810935
+        },
+        {
+          "feature": "temperature_difference_k",
+          "display_name": "温差",
+          "importance": 0.000698981979858219
+        },
+        {
+          "feature": "type_H",
+          "display_name": "产品类型 H",
+          "importance": 0.0
+        }
+      ]
+    }
+  },
+  "observed_training_ranges": {
+    "Air temperature [K]": {
+      "min": 295.3,
+      "max": 304.5
+    },
+    "Process temperature [K]": {
+      "min": 305.7,
+      "max": 313.8
+    },
+    "Rotational speed [rpm]": {
+      "min": 1168.0,
+      "max": 2886.0
+    },
+    "Torque [Nm]": {
+      "min": 3.8,
+      "max": 76.6
+    },
+    "Tool wear [min]": {
+      "min": 0.0,
+      "max": 253.0
+    }
+  },
+  "risk_level_policy": {
+    "high": "probability >= overall threshold",
+    "medium": "overall threshold / 2 <= probability < overall threshold",
+    "low": "probability < overall threshold / 2"
+  },
+  "mode_confidence_policy": {
+    "low": "oof_pr_auc_raw < 0.2",
+    "medium": "0.2 <= oof_pr_auc_raw < 0.5",
+    "high": "oof_pr_auc_raw >= 0.5"
+  },
+  "baseline_cv_metrics": [
+    {
+      "target": "overall",
+      "model": "logistic_regression",
+      "oof_pr_auc_raw": 0.42982664680347454
+    },
+    {
+      "target": "overall",
+      "model": "decision_tree",
+      "oof_pr_auc_raw": 0.796804800722982
+    },
+    {
+      "target": "overall",
+      "model": "hist_gradient_boosting",
+      "oof_pr_auc_raw": 0.8523402398125318
+    },
+    {
+      "target": "TWF",
+      "model": "logistic_regression",
+      "oof_pr_auc_raw": 0.09516751148736131
+    },
+    {
+      "target": "TWF",
+      "model": "decision_tree",
+      "oof_pr_auc_raw": 0.07161128999888164
+    },
+    {
+      "target": "TWF",
+      "model": "hist_gradient_boosting",
+      "oof_pr_auc_raw": 0.058437606362669675
+    },
+    {
+      "target": "HDF",
+      "model": "logistic_regression",
+      "oof_pr_auc_raw": 0.7366357338061343
+    },
+    {
+      "target": "HDF",
+      "model": "decision_tree",
+      "oof_pr_auc_raw": 0.97684046368591
+    },
+    {
+      "target": "HDF",
+      "model": "hist_gradient_boosting",
+      "oof_pr_auc_raw": 1.0
+    },
+    {
+      "target": "PWF",
+      "model": "logistic_regression",
+      "oof_pr_auc_raw": 0.6893623297599045
+    },
+    {
+      "target": "PWF",
+      "model": "decision_tree",
+      "oof_pr_auc_raw": 1.0
+    },
+    {
+      "target": "PWF",
+      "model": "hist_gradient_boosting",
+      "oof_pr_auc_raw": 0.983608305274972
+    },
+    {
+      "target": "OSF",
+      "model": "logistic_regression",
+      "oof_pr_auc_raw": 0.9917174813006455
+    },
+    {
+      "target": "OSF",
+      "model": "decision_tree",
+      "oof_pr_auc_raw": 0.9812605564780222
+    },
+    {
+      "target": "OSF",
+      "model": "hist_gradient_boosting",
+      "oof_pr_auc_raw": 0.9980146957113887
+    }
+  ],
+  "shap_feature_importance": [
+    {
+      "target": "overall",
+      "rank": 1,
+      "feature": "rotational_speed_rpm",
+      "display_name": "旋转速度",
+      "mean_abs_shap": 0.01906305371149918,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 2,
+      "feature": "temperature_difference_k",
+      "display_name": "温差",
+      "mean_abs_shap": 0.018511499708048978,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 3,
+      "feature": "wear_torque_product",
+      "display_name": "磨损扭矩乘积",
+      "mean_abs_shap": 0.018293768249828504,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 4,
+      "feature": "power_w",
+      "display_name": "功率",
+      "mean_abs_shap": 0.009237086761526807,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 5,
+      "feature": "tool_wear_min",
+      "display_name": "刀具磨损",
+      "mean_abs_shap": 0.0061729309887939695,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 6,
+      "feature": "torque_nm",
+      "display_name": "扭矩",
+      "mean_abs_shap": 0.006152505935765333,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 7,
+      "feature": "air_temperature_k",
+      "display_name": "空气温度",
+      "mean_abs_shap": 0.004374500775583057,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 8,
+      "feature": "type_L",
+      "display_name": "产品类型 L",
+      "mean_abs_shap": 0.0015735909285644473,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 9,
+      "feature": "process_temperature_k",
+      "display_name": "工艺温度",
+      "mean_abs_shap": 0.0008599789181472167,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 10,
+      "feature": "type_M",
+      "display_name": "产品类型 M",
+      "mean_abs_shap": 0.0008208299183444823,
+      "sample_size": 100
+    },
+    {
+      "target": "overall",
+      "rank": 11,
+      "feature": "type_H",
+      "display_name": "产品类型 H",
+      "mean_abs_shap": 9.644271920024291e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 1,
+      "feature": "tool_wear_min",
+      "display_name": "刀具磨损",
+      "mean_abs_shap": 0.2983877231828936,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 2,
+      "feature": "wear_torque_product",
+      "display_name": "磨损扭矩乘积",
+      "mean_abs_shap": 0.06483847763933284,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 3,
+      "feature": "power_w",
+      "display_name": "功率",
+      "mean_abs_shap": 0.038079819225798256,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 4,
+      "feature": "torque_nm",
+      "display_name": "扭矩",
+      "mean_abs_shap": 0.03509484176984817,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 5,
+      "feature": "rotational_speed_rpm",
+      "display_name": "旋转速度",
+      "mean_abs_shap": 0.02742583877256675,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 6,
+      "feature": "process_temperature_k",
+      "display_name": "工艺温度",
+      "mean_abs_shap": 0.015420788176294825,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 7,
+      "feature": "temperature_difference_k",
+      "display_name": "温差",
+      "mean_abs_shap": 0.01319090673186258,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 8,
+      "feature": "air_temperature_k",
+      "display_name": "空气温度",
+      "mean_abs_shap": 0.010310110133621993,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 9,
+      "feature": "type_M",
+      "display_name": "产品类型 M",
+      "mean_abs_shap": 0.0029651599251107547,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 10,
+      "feature": "type_L",
+      "display_name": "产品类型 L",
+      "mean_abs_shap": 0.0015392549104453416,
+      "sample_size": 100
+    },
+    {
+      "target": "TWF",
+      "rank": 11,
+      "feature": "type_H",
+      "display_name": "产品类型 H",
+      "mean_abs_shap": 8.565036297557635e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 1,
+      "feature": "temperature_difference_k",
+      "display_name": "温差",
+      "mean_abs_shap": 0.03861680660902296,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 2,
+      "feature": "rotational_speed_rpm",
+      "display_name": "旋转速度",
+      "mean_abs_shap": 0.03479012244357798,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 3,
+      "feature": "air_temperature_k",
+      "display_name": "空气温度",
+      "mean_abs_shap": 0.008836535298142828,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 4,
+      "feature": "torque_nm",
+      "display_name": "扭矩",
+      "mean_abs_shap": 0.005953405502711899,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 5,
+      "feature": "process_temperature_k",
+      "display_name": "工艺温度",
+      "mean_abs_shap": 0.0015064162082168821,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 6,
+      "feature": "power_w",
+      "display_name": "功率",
+      "mean_abs_shap": 0.0010636823716863248,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 7,
+      "feature": "tool_wear_min",
+      "display_name": "刀具磨损",
+      "mean_abs_shap": 0.0002576023453768936,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 8,
+      "feature": "wear_torque_product",
+      "display_name": "磨损扭矩乘积",
+      "mean_abs_shap": 0.00021334964400421142,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 9,
+      "feature": "type_L",
+      "display_name": "产品类型 L",
+      "mean_abs_shap": 0.00012817632021953345,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 10,
+      "feature": "type_H",
+      "display_name": "产品类型 H",
+      "mean_abs_shap": 1.3540362530351299e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "HDF",
+      "rank": 11,
+      "feature": "type_M",
+      "display_name": "产品类型 M",
+      "mean_abs_shap": 7.581050785758692e-06,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 1,
+      "feature": "power_w",
+      "display_name": "功率",
+      "mean_abs_shap": 0.031164883182935536,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 2,
+      "feature": "torque_nm",
+      "display_name": "扭矩",
+      "mean_abs_shap": 0.011086637004502393,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 3,
+      "feature": "rotational_speed_rpm",
+      "display_name": "旋转速度",
+      "mean_abs_shap": 0.0024937105423532965,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 4,
+      "feature": "wear_torque_product",
+      "display_name": "磨损扭矩乘积",
+      "mean_abs_shap": 0.0014792680095168632,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 5,
+      "feature": "tool_wear_min",
+      "display_name": "刀具磨损",
+      "mean_abs_shap": 0.0005508806567724861,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 6,
+      "feature": "air_temperature_k",
+      "display_name": "空气温度",
+      "mean_abs_shap": 0.0001206430636455569,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 7,
+      "feature": "process_temperature_k",
+      "display_name": "工艺温度",
+      "mean_abs_shap": 5.922865984023062e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 8,
+      "feature": "temperature_difference_k",
+      "display_name": "温差",
+      "mean_abs_shap": 3.765522286246471e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 9,
+      "feature": "type_M",
+      "display_name": "产品类型 M",
+      "mean_abs_shap": 1.0079340765618908e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 10,
+      "feature": "type_H",
+      "display_name": "产品类型 H",
+      "mean_abs_shap": 6.816052051578157e-06,
+      "sample_size": 100
+    },
+    {
+      "target": "PWF",
+      "rank": 11,
+      "feature": "type_L",
+      "display_name": "产品类型 L",
+      "mean_abs_shap": 3.6720054916919474e-06,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 1,
+      "feature": "wear_torque_product",
+      "display_name": "磨损扭矩乘积",
+      "mean_abs_shap": 0.04444279316210047,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 2,
+      "feature": "torque_nm",
+      "display_name": "扭矩",
+      "mean_abs_shap": 0.007761174796818312,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 3,
+      "feature": "tool_wear_min",
+      "display_name": "刀具磨损",
+      "mean_abs_shap": 0.007164885833400294,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 4,
+      "feature": "power_w",
+      "display_name": "功率",
+      "mean_abs_shap": 0.006346528581486624,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 5,
+      "feature": "type_L",
+      "display_name": "产品类型 L",
+      "mean_abs_shap": 0.0023068749658083625,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 6,
+      "feature": "rotational_speed_rpm",
+      "display_name": "旋转速度",
+      "mean_abs_shap": 0.0011822803574173717,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 7,
+      "feature": "type_M",
+      "display_name": "产品类型 M",
+      "mean_abs_shap": 0.0010129185355334824,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 8,
+      "feature": "temperature_difference_k",
+      "display_name": "温差",
+      "mean_abs_shap": 0.00017187195859614084,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 9,
+      "feature": "air_temperature_k",
+      "display_name": "空气温度",
+      "mean_abs_shap": 9.136611726824625e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 10,
+      "feature": "process_temperature_k",
+      "display_name": "工艺温度",
+      "mean_abs_shap": 8.985379982498228e-05,
+      "sample_size": 100
+    },
+    {
+      "target": "OSF",
+      "rank": 11,
+      "feature": "type_H",
+      "display_name": "产品类型 H",
+      "mean_abs_shap": 0.0,
+      "sample_size": 100
+    }
+  ],
+  "environment": {
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.2",
+    "shap": "0.54.1"
+  },
+  "notes": [
+    "RNF is not modeled because it is generated as a random failure.",
+    "Machine failure is normalized to the logical OR of all five mode labels before splitting.",
+    "Mode models use training-fold-only uniform replication to 300 positives.",
+    "Test data never participates in sampling, calibration, or threshold selection.",
+    "Observed ranges come from the training split only."
+  ]
+}
