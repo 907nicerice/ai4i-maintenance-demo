@@ -11,14 +11,14 @@ if (!(Test-Path -LiteralPath $python)) {
     throw '未找到 .venv。请先在项目根目录按 README 创建 Python 3.12 虚拟环境并安装依赖。'
 }
 
-if (!$env:DEEPSEEK_BASE_URL) { $env:DEEPSEEK_BASE_URL = 'https://agi.tongji.edu.cn/v1' }
-if (!$env:DEEPSEEK_MODEL) { $env:DEEPSEEK_MODEL = 'DeepSeek-V4.1-Flash' }
+$env:DEEPSEEK_BASE_URL = 'https://api.deepseek.com'
+$env:DEEPSEEK_MODEL = 'deepseek-flash'
 
 function Test-DeepSeekSecret {
     param([Parameter(Mandatory = $true)][System.Security.SecureString]$Secret)
     $env:DEEPSEEK_API_KEY = ([System.Net.NetworkCredential]::new('', $Secret)).Password.Trim()
     try {
-        & $python -m src.agent.check_api
+        & $python -m src.agent.check_api | Out-Host
         return ($LASTEXITCODE -eq 0)
     } finally {
         Remove-Item Env:DEEPSEEK_API_KEY -ErrorAction SilentlyContinue

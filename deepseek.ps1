@@ -17,8 +17,8 @@ $secret = Get-Content -LiteralPath $file | ConvertTo-SecureString
 $env:DEEPSEEK_API_KEY = ([System.Net.NetworkCredential]::new('', $secret)).Password.Trim()
 if (!$env:DEEPSEEK_API_KEY) { throw 'DeepSeek 密钥为空。' }
 
-if (!$env:DEEPSEEK_BASE_URL) { $env:DEEPSEEK_BASE_URL = 'https://agi.tongji.edu.cn/v1' }
-if (!$env:DEEPSEEK_MODEL) { $env:DEEPSEEK_MODEL = 'DeepSeek-V4.1-Flash' }
+$env:DEEPSEEK_BASE_URL = 'https://api.deepseek.com'
+$env:DEEPSEEK_MODEL = 'deepseek-flash'
 
 try {
     & $python -m src.agent.check_api
