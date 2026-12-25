@@ -1,0 +1,434 @@
+[
+  {
+    "chunk_id": "KB-GEN-001#1",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "适用场景",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 139
+  },
+  {
+    "chunk_id": "KB-GEN-001#2",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "安全前提",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 300
+  },
+  {
+    "chunk_id": "KB-GEN-001#3",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "数据与记录核对",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 245
+  },
+  {
+    "chunk_id": "KB-GEN-001#4",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "通用检查顺序",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 391
+  },
+  {
+    "chunk_id": "KB-GEN-001#5",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "升级条件",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 191
+  },
+  {
+    "chunk_id": "KB-GEN-001#6",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "记录与闭环",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 146
+  },
+  {
+    "chunk_id": "KB-GEN-001#7",
+    "doc_id": "KB-GEN-001",
+    "title": "通用现场检查与安全流程",
+    "section": "局限",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；参考通用设备维护安全原则，不引用特定标准条款或厂家手册",
+    "scope": "设备故障预警后的通用初步检查流程；具体设备必须优先遵循厂家手册和现场安全规程",
+    "chars": 148
+  },
+  {
+    "chunk_id": "KB-GEN-002#1",
+    "doc_id": "KB-GEN-002",
+    "title": "模型输出解读、RNF 与数据限制",
+    "section": "概率与阈值",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；依据 UCI AI4I 2020 数据集说明、Matzka (2020) 与本项目模型卡",
+    "scope": "解释五个随机森林输出、风险等级、RNF 和模拟数据限制；不构成故障诊断或维修决策",
+    "chars": 325
+  },
+  {
+    "chunk_id": "KB-GEN-002#2",
+    "doc_id": "KB-GEN-002",
+    "title": "模型输出解读、RNF 与数据限制",
+    "section": "总体风险与具体模式",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；依据 UCI AI4I 2020 数据集说明、Matzka (2020) 与本项目模型卡",
+    "scope": "解释五个随机森林输出、风险等级、RNF 和模拟数据限制；不构成故障诊断或维修决策",
+    "chars": 318
+  },
+  {
+    "chunk_id": "KB-GEN-002#3",
+    "doc_id": "KB-GEN-002",
+    "title": "模型输出解读、RNF 与数据限制",
+    "section": "特征解释",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；依据 UCI AI4I 2020 数据集说明、Matzka (2020) 与本项目模型卡",
+    "scope": "解释五个随机森林输出、风险等级、RNF 和模拟数据限制；不构成故障诊断或维修决策",
+    "chars": 242
+  },
+  {
+    "chunk_id": "KB-GEN-002#4",
+    "doc_id": "KB-GEN-002",
+    "title": "模型输出解读、RNF 与数据限制",
+    "section": "RNF 与已知限制",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；依据 UCI AI4I 2020 数据集说明、Matzka (2020) 与本项目模型卡",
+    "scope": "解释五个随机森林输出、风险等级、RNF 和模拟数据限制；不构成故障诊断或维修决策",
+    "chars": 364
+  },
+  {
+    "chunk_id": "KB-GEN-002#5",
+    "doc_id": "KB-GEN-002",
+    "title": "模型输出解读、RNF 与数据限制",
+    "section": "使用边界",
+    "modes": [
+      "GENERAL"
+    ],
+    "source": "本项目自编；依据 UCI AI4I 2020 数据集说明、Matzka (2020) 与本项目模型卡",
+    "scope": "解释五个随机森林输出、风险等级、RNF 和模拟数据限制；不构成故障诊断或维修决策",
+    "chars": 169
+  },
+  {
+    "chunk_id": "KB-HDF-001#1",
+    "doc_id": "KB-HDF-001",
+    "title": "散热故障（HDF）排查卡",
+    "section": "适用场景",
+    "modes": [
+      "HDF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 256
+  },
+  {
+    "chunk_id": "KB-HDF-001#2",
+    "doc_id": "KB-HDF-001",
+    "title": "散热故障（HDF）排查卡",
+    "section": "可能征兆",
+    "modes": [
+      "HDF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 249
+  },
+  {
+    "chunk_id": "KB-HDF-001#3",
+    "doc_id": "KB-HDF-001",
+    "title": "散热故障（HDF）排查卡",
+    "section": "检查步骤",
+    "modes": [
+      "HDF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 484
+  },
+  {
+    "chunk_id": "KB-HDF-001#4",
+    "doc_id": "KB-HDF-001",
+    "title": "散热故障（HDF）排查卡",
+    "section": "处置建议",
+    "modes": [
+      "HDF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 240
+  },
+  {
+    "chunk_id": "KB-HDF-001#5",
+    "doc_id": "KB-HDF-001",
+    "title": "散热故障（HDF）排查卡",
+    "section": "升级与安全",
+    "modes": [
+      "HDF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 176
+  },
+  {
+    "chunk_id": "KB-HDF-001#6",
+    "doc_id": "KB-HDF-001",
+    "title": "散热故障（HDF）排查卡",
+    "section": "局限",
+    "modes": [
+      "HDF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 173
+  },
+  {
+    "chunk_id": "KB-OSF-001#1",
+    "doc_id": "KB-OSF-001",
+    "title": "过载故障（OSF）排查卡",
+    "section": "适用场景",
+    "modes": [
+      "OSF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 312
+  },
+  {
+    "chunk_id": "KB-OSF-001#2",
+    "doc_id": "KB-OSF-001",
+    "title": "过载故障（OSF）排查卡",
+    "section": "可能征兆",
+    "modes": [
+      "OSF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 246
+  },
+  {
+    "chunk_id": "KB-OSF-001#3",
+    "doc_id": "KB-OSF-001",
+    "title": "过载故障（OSF）排查卡",
+    "section": "检查步骤",
+    "modes": [
+      "OSF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 534
+  },
+  {
+    "chunk_id": "KB-OSF-001#4",
+    "doc_id": "KB-OSF-001",
+    "title": "过载故障（OSF）排查卡",
+    "section": "处置建议",
+    "modes": [
+      "OSF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 238
+  },
+  {
+    "chunk_id": "KB-OSF-001#5",
+    "doc_id": "KB-OSF-001",
+    "title": "过载故障（OSF）排查卡",
+    "section": "升级与安全",
+    "modes": [
+      "OSF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 169
+  },
+  {
+    "chunk_id": "KB-OSF-001#6",
+    "doc_id": "KB-OSF-001",
+    "title": "过载故障（OSF）排查卡",
+    "section": "局限",
+    "modes": [
+      "OSF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 168
+  },
+  {
+    "chunk_id": "KB-PWF-001#1",
+    "doc_id": "KB-PWF-001",
+    "title": "功率故障（PWF）排查卡",
+    "section": "适用场景",
+    "modes": [
+      "PWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 273
+  },
+  {
+    "chunk_id": "KB-PWF-001#2",
+    "doc_id": "KB-PWF-001",
+    "title": "功率故障（PWF）排查卡",
+    "section": "可能征兆",
+    "modes": [
+      "PWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 247
+  },
+  {
+    "chunk_id": "KB-PWF-001#3",
+    "doc_id": "KB-PWF-001",
+    "title": "功率故障（PWF）排查卡",
+    "section": "检查步骤",
+    "modes": [
+      "PWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 512
+  },
+  {
+    "chunk_id": "KB-PWF-001#4",
+    "doc_id": "KB-PWF-001",
+    "title": "功率故障（PWF）排查卡",
+    "section": "处置建议",
+    "modes": [
+      "PWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 258
+  },
+  {
+    "chunk_id": "KB-PWF-001#5",
+    "doc_id": "KB-PWF-001",
+    "title": "功率故障（PWF）排查卡",
+    "section": "升级与安全",
+    "modes": [
+      "PWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 197
+  },
+  {
+    "chunk_id": "KB-PWF-001#6",
+    "doc_id": "KB-PWF-001",
+    "title": "功率故障（PWF）排查卡",
+    "section": "局限",
+    "modes": [
+      "PWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 169
+  },
+  {
+    "chunk_id": "KB-TWF-001#1",
+    "doc_id": "KB-TWF-001",
+    "title": "刀具磨损故障（TWF）排查卡",
+    "section": "适用场景",
+    "modes": [
+      "TWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 246
+  },
+  {
+    "chunk_id": "KB-TWF-001#2",
+    "doc_id": "KB-TWF-001",
+    "title": "刀具磨损故障（TWF）排查卡",
+    "section": "可能征兆",
+    "modes": [
+      "TWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 218
+  },
+  {
+    "chunk_id": "KB-TWF-001#3",
+    "doc_id": "KB-TWF-001",
+    "title": "刀具磨损故障（TWF）排查卡",
+    "section": "检查步骤",
+    "modes": [
+      "TWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 547
+  },
+  {
+    "chunk_id": "KB-TWF-001#4",
+    "doc_id": "KB-TWF-001",
+    "title": "刀具磨损故障（TWF）排查卡",
+    "section": "处置建议",
+    "modes": [
+      "TWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 223
+  },
+  {
+    "chunk_id": "KB-TWF-001#5",
+    "doc_id": "KB-TWF-001",
+    "title": "刀具磨损故障（TWF）排查卡",
+    "section": "升级与安全",
+    "modes": [
+      "TWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 181
+  },
+  {
+    "chunk_id": "KB-TWF-001#6",
+    "doc_id": "KB-TWF-001",
+    "title": "刀具磨损故障（TWF）排查卡",
+    "section": "局限",
+    "modes": [
+      "TWF"
+    ],
+    "source": "本项目自编；故障定义依据 UCI AI4I 2020 数据集说明与 Matzka (2020)",
+    "scope": "AI4I 2020 模拟数据场景下的初步排查；不替代设备厂家手册、工艺文件和现场安全规程",
+    "chars": 183
+  }
+]

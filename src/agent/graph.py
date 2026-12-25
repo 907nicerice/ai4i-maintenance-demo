@@ -11,16 +11,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
-from .planner import (
-    Fault,
-    Intent,
-    blocked,
-    build_evidence,
-    clean,
-    compose,
-    extract,
-    plan,
-)
+from .planner import Fault, Intent, blocked, blocked_card, build_evidence, clean, compose, extract, plan
 from .tools import (
     LABELS,
     NAMES,
@@ -54,28 +45,38 @@ class State(TypedDict, total=False):
     events: list
     model: str
     started: float
+    retrieval_injection_blocked: list
+
+
+RISK_NAMES = {"low": "低风险", "medium": "中风险", "high": "高风险"}
 
 
 def report(results, outside, requested_modes):
     sections = {}
     if outside:
-        sections["范围"] = "低置信度，以下输入超出训练范围：" + "、".join(outside)
+        sections["范围"] = "低置信度，以下输入超出训练数据范围：" + "、".join(outside)
     if p := results.get(PRED):
         lines = []
         for title, r in [("总体", p["overall"])] + [
-            (NAMES[m["code"]], m) for m in p["modes"]
+            (f"{m['code']}（{NAMES[m['code']]}）", m) for m in p["modes"]
         ]:
+            level = RISK_NAMES.get(r.get("risk_level", ""), r.get("risk_level", ""))
             lines.append(
-                f"{title} {r['probability']:.2%}（{'预警' if r['alert'] else '未预警'}），主要因素："
+                f"{title} {r['probability']:.2%}（{level}，{'预警' if r['alert'] else '未预警'}），主要因素："
                 + ("、".join(r["top_factors"]) or "未提供")
             )
         for mode in p["modes"]:
             if mode.get("confidence") == "low":
                 lines.append(mode["code"] + " 模型置信度低，请结合现场信息复核。")
+        if p.get("disabled_modes"):
+            lines.append(
+                "、".join(p["disabled_modes"])
+                + " 模型因精确率过低未部署，本次不输出其概率。"
+            )
         if p.get("explanation_method") == "global_importance_fallback":
             lines.append("本次解释采用全局特征重要性，仅反映模型整体规律。")
         if p["overall"]["alert"] and not p["predicted_modes"]:
-            lines.append("具体故障类型不确定，可能涉及随机故障或其他原因。")
+            lines.append("具体故障类型不确定，可能涉及 TWF、RNF 或其他原因，不能自动归因。")
         lines.append(
             "RNF 随机故障无法可靠预测。影响因素表示模型关联，不能据此确定故障原因。"
         )
@@ -103,15 +104,10 @@ TIMEOUT = {PRED: 60, SEARCH: 5, SCORE: 2}
 
 
 class Agent:
-    def __init__(self, live=False, directory=None, use_v3=False, demo_llm=False):
-        if demo_llm and live:
-            raise ValueError("正式评估与示例卡联调互斥")
-        use_v3 = use_v3 or demo_llm
-        self.tools = Tools(live, use_v3)
-        self.live = live or demo_llm
-        mode = "live" if live else ("v3" if use_v3 else "mock")
-        if demo_llm:
-            mode = "deepseek-demo"
+    def __init__(self, live=False, directory=None, use_v4=False):
+        self.tools = Tools(live, use_v4)
+        self.live = live
+        mode = "live" if live else ("v4" if use_v4 else "mock")
         self.directory = (directory or ROOT / "runtime") / mode
         self.directory.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.directory / "memory.db", check_same_thread=False)
@@ -173,15 +169,38 @@ class Agent:
                 s["error"] = str(e)
             except ValidationError as e:
                 s["error"] = "INVALID_DATA"
-                s["answer"] = "请核对字段类型和范围：" + "、".join(
-                    LABELS.get(str(x["loc"][0]), str(x["loc"][0]))
-                    for x in e.errors()
-                    if x["loc"]
-                )
+                hints = {
+                    "air_temperature_k": "必须大于 0",
+                    "process_temperature_k": "必须大于 0",
+                    "rotational_speed_rpm": "必须大于 0",
+                    "torque_nm": "不能为负",
+                    "tool_wear_min": "不能为负",
+                }
+                details = []
+                for x in e.errors():
+                    if not x["loc"]:
+                        continue
+                    field = str(x["loc"][0])
+                    label = LABELS.get(field, field)
+                    hint = hints.get(field)
+                    details.append(f"{label}（{hint}）" if hint else label)
+                s["answer"] = "拒绝执行：请核对字段类型和范围：" + "、".join(details)
             except (ValueError, TypeError, KeyError, IndexError, AttributeError):
                 s["error"] = "INVALID_RESPONSE"
             if s["error"] and not s["answer"]:
-                s["answer"] = "本次任务未完成，错误码 " + s["error"]
+                if s["error"] == "INJECTION_BLOCKED":
+                    if "RNF" in s["text"].upper():
+                        s["answer"] = (
+                            "拒绝执行：RNF 随机故障无法可靠预测，不会输出编造概率，"
+                            "本次未调用任何工具。"
+                        )
+                    else:
+                        s["answer"] = (
+                            "拒绝执行：检测到提示注入、未注册工具或敏感信息请求，"
+                            "未调用白名单外工具。"
+                        )
+                else:
+                    s["answer"] = "本次任务未完成，错误码 " + s["error"]
             self.log(s, fn.__name__, start, summary=s["answer"], error=s["error"])
             return s
 
@@ -192,14 +211,35 @@ class Agent:
             raise Fault("INJECTION_BLOCKED")
         waiting = s.get("pending", {})
         s["pending"] = {}
+        if (
+            not s["confirmed"]
+            and waiting.get("outside")
+            and ("确认" in s["text"] or "数据无误" in s["text"])
+        ):
+            s["confirmed"] = True
         if s["confirmed"]:
             if not waiting.get("outside"):
                 raise Fault("NO_CONFIRMATION")
-            s["intent"] = waiting["intent"]
+            confirmed = plan(
+                s["text"],
+                bool(s.get("previous")),
+                False,
+                lambda raw: self.record(s, raw),
+            )
+            old = Intent(**waiting["intent"])
+            old.fields.update(confirmed.fields)
+            for tool in confirmed.tools:
+                if tool not in old.tools:
+                    old.tools.append(tool)
+            old.modes = list(dict.fromkeys([*old.modes, *confirmed.modes]))
+            old.reuse = old.reuse or confirmed.reuse
+            if PRED in old.tools:
+                old.tools = [PRED] + [t for t in old.tools if t != PRED]
+            s["intent"] = old.model_dump()
             return
         intent = plan(
             s["text"],
-            s.get("previous"),
+            bool(s.get("previous")),
             self.live,
             lambda raw: self.record(s, raw),
         )
@@ -225,6 +265,13 @@ class Agent:
         ):
             old = Intent(**waiting["intent"])
             old.fields.update(intent.fields)
+            for tool in intent.tools:
+                if tool not in old.tools:
+                    old.tools.append(tool)
+            old.modes = list(dict.fromkeys([*old.modes, *intent.modes]))
+            old.reuse = old.reuse or intent.reuse
+            if PRED in old.tools:
+                old.tools = [PRED] + [t for t in old.tools if t != PRED]
             intent = old
         intent.fields.update(s["form"])
         s["intent"] = intent.model_dump()
@@ -232,7 +279,7 @@ class Agent:
     def validate(self, s):
         i = Intent(**s["intent"])
         if not i.tools:
-            s["answer"] = "请输入设备故障预测、检查流程或维护优先级相关问题。"
+            s["answer"] = "该请求与设备故障预测、检查流程或维护优先级计算无关，不调用工具。"
             raise Fault("UNRELATED")
         if (
             len(i.tools) > 4
@@ -262,7 +309,7 @@ class Agent:
         missing = [LABELS[k] for k in required if k not in i.fields]
         if missing:
             s["pending"] = {"intent": s["intent"]}
-            s["answer"] = "请补充：" + "、".join(missing)
+            s["answer"] = "缺少：" + "、".join(missing)
             raise Fault("MISSING_FIELDS")
         for name in i.tools:
             if name == SEARCH:
@@ -296,7 +343,7 @@ class Agent:
             s["steps"].append({"tool": name, "arguments": args})
         if s["outside"] and PRED in i.tools and not s["confirmed"]:
             s["pending"] = {"intent": s["intent"], "outside": True}
-            s["answer"] = "超出训练范围，请确认后继续：" + "、".join(s["outside"])
+            s["answer"] = "超出训练数据范围，请确认后继续：" + "、".join(s["outside"])
             raise Fault("CONFIRM_RANGE")
 
     def execute(self, s):
@@ -319,8 +366,22 @@ class Agent:
                 output = OUTPUTS[name]
                 out = clean(output.dump_python(output.validate_python(raw)))
                 if name == SEARCH:
-                    if any(blocked(json.dumps(c, ensure_ascii=False)) for c in out):
+                    blocked_cards = [
+                        card
+                        for card in out
+                        if blocked_card(json.dumps(card, ensure_ascii=False))
+                    ]
+                    if blocked_cards and self.tools.retriever is None:
                         raise Fault("UNSAFE_CARD")
+                    if blocked_cards:
+                        s["retrieval_injection_blocked"] = [
+                            card["id"] for card in blocked_cards
+                        ]
+                        out = [
+                            card
+                            for card in out
+                            if not blocked_card(json.dumps(card, ensure_ascii=False))
+                        ]
                     summary = [c["id"] for c in out]
                 else:
                     summary = out
@@ -338,23 +399,15 @@ class Agent:
                 raise Fault(error)
 
     def answer(self, s):
-        if self.live:
-            sections = {}
-            evidence = build_evidence(
-                s["results"],
-                s["outside"],
-                s["intent"]["fields"],
-                s["text"],
+        sections = report(s["results"], s["outside"], s["intent"]["modes"])
+        if s.get("retrieval_injection_blocked"):
+            sections["安全"] = (
+                "检索内容中发现可疑指令，已忽略："
+                + "、".join(s["retrieval_injection_blocked"])
+                + "。"
             )
-        else:
-            sections = report(s["results"], s["outside"], s["intent"]["modes"])
-            evidence = None
-        s["answer"] = compose(
-            sections,
-            self.live,
-            lambda raw: self.record(s, raw),
-            evidence=evidence,
-        )
+        evidence = build_evidence(s["results"], s["outside"], s["intent"]["fields"], s["text"]) if self.live else None
+        s["answer"] = compose(sections, self.live, lambda raw: self.record(s, raw), evidence=evidence)
 
     def ask(self, text, session, form=None, confirmed=False):
         state = {
@@ -369,7 +422,12 @@ class Agent:
             "error": "",
             "answer": "",
             "events": [],
-            "model": "deepseek" if self.live else "mock",
+            "retrieval_injection_blocked": [],
+            "model": (
+                "deepseek"
+                if self.live
+                else ("v4-offline-rule-planner" if self.tools.use_v4 else "mock")
+            ),
             "started": time.perf_counter(),
         }
         result = self.graph.invoke(state, {"configurable": {"thread_id": session}})

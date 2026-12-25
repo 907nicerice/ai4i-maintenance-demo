@@ -1,4 +1,4 @@
-"""Adapt A's frozen v3 inference output to the maintenance tool."""
+"""Adapt A's frozen v4 inference output to the maintenance tool."""
 
 import hashlib
 import json
@@ -14,8 +14,8 @@ artifact = ROOT / "models/ai4i_maintenance_bundle.joblib"
 if hashlib.sha256(artifact.read_bytes()).hexdigest() != metadata["artifact_sha256"]:
     raise ValueError("模型包校验失败")
 bundle = load_bundle(artifact)
-if bundle.version != "ai4i-rf-v3" or bundle.version != metadata["version"]:
-    raise ValueError("模型版本与 v3 元数据不一致")
+if bundle.version != metadata["version"]:
+    raise ValueError("模型版本与元数据不一致")
 
 RANGES = {
     field: (
@@ -60,6 +60,7 @@ def predict(device):
         "model_version": raw["model_version"],
         "overall": {**raw["overall"], "top_factors": factor_names(raw["top_factors"])},
         "modes": modes,
+        "disabled_modes": raw.get("disabled_modes", ["TWF"]),
         "warnings": raw["warnings"],
         "explanation_method": raw["explanation_method"],
     }

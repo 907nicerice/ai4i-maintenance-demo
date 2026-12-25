@@ -14,6 +14,10 @@ from src.config import load_runtime_settings
 
 load_runtime_settings()
 
+# Preserve the configuration of the existing cloud deployment during migration.
+if os.getenv("AI4I_MODE") == "deepseek-demo":
+    os.environ["AI4I_MODE"] = "live"
+
 if os.getenv("AI4I_MODE") in ("live", "deepseek-demo"):
     if not os.getenv("AI4I_ACCESS_CODE"):
         st.error("请先在 Streamlit Secrets 中设置独立的 AI4I_ACCESS_CODE。")

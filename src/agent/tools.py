@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PRED = "predict_maintenance_risk"
 SEARCH = "search_maintenance_sop"
 SCORE = "calculate_maintenance_priority"
-CODES = ["TWF", "HDF", "PWF", "OSF"]
-NAMES = dict(zip(CODES, ["刀具磨损", "散热", "功率", "过载"]))
+CODES = ["HDF", "PWF", "OSF"]
+NAMES = dict(zip(CODES, ["散热", "功率", "过载"]))
 LABELS = dict(
     zip(
         [
@@ -71,7 +71,7 @@ class Risk(Record):
 class Mode(Risk):
     confidence: Literal["low", "medium", "high"] | None = None
     priority_eligible: bool | None = None
-    code: Literal["TWF", "HDF", "PWF", "OSF"]
+    code: Literal["HDF", "PWF", "OSF"]
 
 
 class Prediction(Record):
@@ -80,6 +80,7 @@ class Prediction(Record):
     overall: Risk
     modes: list[Mode]
     model_version: str = Field(min_length=1)
+    disabled_modes: list[Literal["TWF"]] = []
 
     @model_validator(mode="after")
     def complete(self):
@@ -90,7 +91,7 @@ class Prediction(Record):
 
 class Query(Record):
     query: str = Field(min_length=1, max_length=500)
-    modes: list[Literal["TWF", "HDF", "PWF", "OSF"]] = []
+    modes: list[Literal["HDF", "PWF", "OSF"]] = []
     top_factors: list[str] = []
 
 
@@ -152,14 +153,16 @@ def calculate_maintenance_priority(**args):
 
 def mock_predict(d):
     power = d.rotational_speed_rpm * d.torque_nm * math.pi / 30
+    twf = d.tool_wear_min >= 210
     flags = [
-        d.tool_wear_min >= 210,
         d.process_temperature_k - d.air_temperature_k < 8.6
         and d.rotational_speed_rpm < 1380,
         power < 3500 or power > 9000,
         d.tool_wear_min * d.torque_nm > {"L": 11000, "M": 12000, "H": 13000}[d.type],
     ]
-    factors = ["刀具磨损", "温差", "功率", "磨损扭矩乘积"]
+    factors = ["温差", "功率", "磨损扭矩乘积"]
+    all_factors = ["刀具磨损", *factors]
+    all_flags = [twf, *flags]
 
     def risk(flag, names):
         return {
@@ -169,13 +172,14 @@ def mock_predict(d):
             "top_factors": names,
         }
 
-    active = [f for f, b in zip(factors, flags) if b]
+    active = [f for f, b in zip(all_factors, all_flags) if b]
     return {
         "model_version": "mock-v1",
-        "overall": risk(any(flags) or d.torque_nm >= 70, active[:3] or ["扭矩"]),
+        "overall": risk(any(all_flags) or d.torque_nm >= 70, active[:3] or ["扭矩"]),
         "modes": [
             dict(code=k, **risk(b, [f])) for k, b, f in zip(CODES, flags, factors)
         ],
+        "disabled_modes": ["TWF"],
     }
 
 
@@ -187,9 +191,10 @@ def tokens(s):
 
 
 class Tools:
-    def __init__(self, live=False, use_v3=False):
+    def __init__(self, live=False, use_v4=False):
         self.live = live
-        self.model = import_module("src.model.bridge") if live or use_v3 else None
+        self.use_v4 = use_v4
+        self.model = import_module("src.model.bridge") if live or use_v4 else None
         self.ranges = (
             self.model.RANGES
             if self.model
@@ -208,12 +213,21 @@ class Tools:
         )
         if set(self.ranges) != set(Device.model_fields) - {"type"}:
             raise ValueError("模型范围字段不完整")
-        path = ROOT / ("knowledge_base/cards.json" if live else "fixtures/cards.json")
+        path = ROOT / (
+            "knowledge_base/cards.json"
+            if (live or use_v4)
+            else "fixtures/cards.json"
+        )
         self.cards = [Card(**c) for c in json.loads(path.read_text("utf8"))]
         self.docs = [
             tokens(c.mode + " " + c.title + " " + c.excerpt) for c in self.cards
         ]
         self.index = BM25Okapi(self.docs) if self.docs else None
+        self.retriever = None
+        if use_v4 or (live and (ROOT / "knowledge_base/cards").is_dir()):
+            from src.knowledge_base.retriever import MaintenanceRetriever
+
+            self.retriever = MaintenanceRetriever(ROOT / "knowledge_base")
         self.registry = {
             PRED: (Device, self.predict_maintenance_risk),
             SEARCH: (Query, self.search_maintenance_sop),
@@ -233,8 +247,34 @@ class Tools:
             top_factors=p.overall.top_factors,
         )
 
+    @staticmethod
+    def _chunk_to_card(chunk):
+        allowed = {"TWF", "HDF", "PWF", "OSF", "GENERAL"}
+        modes = chunk.get("modes") or ["GENERAL"]
+        mode = next((item for item in modes if item in allowed), "GENERAL")
+        return {
+            "id": chunk["chunk_id"],
+            "title": f"{chunk['title']}｜{chunk['section']}",
+            "mode": mode,
+            "excerpt": chunk["snippet"],
+            "source": chunk["source"],
+            "scope": chunk["scope"],
+        }
+
     def search_maintenance_sop(self, **args):
         q = Query(**args)
+        if self.retriever is not None:
+            text = " ".join([q.query, *q.modes, *q.top_factors])
+            if q.modes:
+                found = self.retriever.search_by_modes(
+                    text,
+                    q.modes,
+                    top_k_per_mode=2 if not q.top_factors else 1,
+                    top_general=0,
+                )
+            else:
+                found = self.retriever.search(text, modes=["GENERAL"], top_k=2)
+            return [self._chunk_to_card(chunk) for chunk in found["results"]]
         terms = tokens(" ".join([q.query, *q.modes, *q.top_factors]))
         if not self.index:
             return []

@@ -21,17 +21,18 @@ NUMERIC_SOURCE_COLUMNS = [
 
 FAILURE_COLUMNS = ["Machine failure", "TWF", "HDF", "PWF", "OSF", "RNF"]
 
+# The split still stratifies on all five labels so the v4 test set remains
+# comparable with v3.  TWF is not a v4 model target.
 MODEL_LABEL_COLUMNS = ["Machine failure", "TWF", "HDF", "PWF", "OSF"]
 
 TARGET_CODES = {
     "overall": "Machine failure",
-    "TWF": "TWF",
     "HDF": "HDF",
     "PWF": "PWF",
     "OSF": "OSF",
 }
 
-MODE_CODES = ["TWF", "HDF", "PWF", "OSF"]
+MODE_CODES = ["HDF", "PWF", "OSF"]
 
 FEATURE_NAMES = [
     "air_temperature_k",

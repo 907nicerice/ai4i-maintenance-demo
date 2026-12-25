@@ -1,8 +1,8 @@
 {
-  "version": "ai4i-rf-v3",
-  "created_at": "2026-12-23T13:20:00+00:00",
+  "version": "ai4i-rf-v4",
+  "created_at": "2026-12-24T15:27:29+00:00",
   "artifact": "models/ai4i_maintenance_bundle.joblib",
-  "artifact_sha256": "5bb1bc2e2ed249a75188995374c22e5d4f34f5915f79cdfe422f076d70f993da",
+  "artifact_sha256": "5c64ba5dd32d14457700626b7bb5e75fcd795e0e3f3500314fadb1d5d7b3a69a",
   "random_seed": 42,
   "feature_names": [
     "air_temperature_k",
@@ -31,7 +31,7 @@
       "metrics": {
         "pr_auc": 0.9372201609699925,
         "roc_auc": 0.9932642487046632,
-        "brier": 0.005431835475860529,
+        "brier": 0.005431835475860528,
         "precision": 0.9253731343283582,
         "recall": 0.8857142857142857,
         "f2": 0.8933717579250721,
@@ -46,7 +46,7 @@
       },
       "selected_max_depth": 8,
       "calibration_coefficient": 1.1710725172420053,
-      "calibration_intercept": 0.3317934136394582,
+      "calibration_intercept": 0.33179341363945836,
       "reliability": "high",
       "oof_pr_auc_raw": 0.865653685346343,
       "global_feature_importance": [
@@ -107,98 +107,9 @@
         }
       ]
     },
-    "TWF": {
-      "label_column": "TWF",
-      "threshold": 0.03885556587710631,
-      "sampling": {
-        "original_positive": 36,
-        "added_positive": 264,
-        "final_positive": 300,
-        "min_copies_per_source": 8,
-        "max_copies_per_source": 9
-      },
-      "metrics": {
-        "pr_auc": 0.11901022368591208,
-        "roc_auc": 0.9735175879396984,
-        "brier": 0.00464147782432848,
-        "precision": 0.07865168539325842,
-        "recall": 0.7,
-        "f2": 0.2713178294573643,
-        "threshold": 0.03885556587710631,
-        "true_negatives": 1908,
-        "false_positives": 82,
-        "false_negatives": 3,
-        "true_positives": 7,
-        "predicted_positive": 89,
-        "actual_positive": 10,
-        "rows": 2000
-      },
-      "selected_max_depth": "None",
-      "calibration_coefficient": 0.4400846488503615,
-      "calibration_intercept": -2.513365767476265,
-      "reliability": "low",
-      "oof_pr_auc_raw": 0.07525502921697456,
-      "global_feature_importance": [
-        {
-          "feature": "tool_wear_min",
-          "display_name": "刀具磨损",
-          "importance": 0.6761729564100031
-        },
-        {
-          "feature": "wear_torque_product",
-          "display_name": "磨损扭矩乘积",
-          "importance": 0.17443943667692657
-        },
-        {
-          "feature": "torque_nm",
-          "display_name": "扭矩",
-          "importance": 0.042743845566244346
-        },
-        {
-          "feature": "power_w",
-          "display_name": "功率",
-          "importance": 0.03875621240484882
-        },
-        {
-          "feature": "rotational_speed_rpm",
-          "display_name": "旋转速度",
-          "importance": 0.027635073939777318
-        },
-        {
-          "feature": "process_temperature_k",
-          "display_name": "工艺温度",
-          "importance": 0.013785331294406929
-        },
-        {
-          "feature": "temperature_difference_k",
-          "display_name": "温差",
-          "importance": 0.011656985634814505
-        },
-        {
-          "feature": "air_temperature_k",
-          "display_name": "空气温度",
-          "importance": 0.011100607219460703
-        },
-        {
-          "feature": "type_M",
-          "display_name": "产品类型 M",
-          "importance": 0.0024236445901457964
-        },
-        {
-          "feature": "type_L",
-          "display_name": "产品类型 L",
-          "importance": 0.0011484679554648054
-        },
-        {
-          "feature": "type_H",
-          "display_name": "产品类型 H",
-          "importance": 0.00013743830790716776
-        }
-      ]
-    },
     "HDF": {
       "label_column": "HDF",
-      "threshold": 0.38981605734912395,
+      "threshold": 0.3898160573491248,
       "sampling": {
         "original_positive": 88,
         "added_positive": 212,
@@ -209,11 +120,11 @@
       "metrics": {
         "pr_auc": 0.9962962962962962,
         "roc_auc": 0.9999436841808864,
-        "brier": 0.000774203691011168,
+        "brier": 0.0007742036910111676,
         "precision": 0.9285714285714286,
         "recall": 0.9629629629629629,
         "f2": 0.9558823529411765,
-        "threshold": 0.38981605734912395,
+        "threshold": 0.3898160573491248,
         "true_negatives": 1971,
         "false_positives": 2,
         "false_negatives": 1,
@@ -223,8 +134,8 @@
         "rows": 2000
       },
       "selected_max_depth": "None",
-      "calibration_coefficient": 1.704727065594856,
-      "calibration_intercept": -1.5273993576708458,
+      "calibration_coefficient": 1.7047270655948588,
+      "calibration_intercept": -1.527399357670844,
       "reliability": "high",
       "oof_pr_auc_raw": 0.983468625568577,
       "global_feature_importance": [
@@ -287,7 +198,7 @@
     },
     "PWF": {
       "label_column": "PWF",
-      "threshold": 0.38474537404032855,
+      "threshold": 0.38474537404032677,
       "sampling": {
         "original_positive": 75,
         "added_positive": 225,
@@ -298,11 +209,11 @@
       "metrics": {
         "pr_auc": 1.0,
         "roc_auc": 1.0,
-        "brier": 3.1966949233696066e-05,
+        "brier": 3.196694923369695e-05,
         "precision": 1.0,
         "recall": 1.0,
         "f2": 1.0,
-        "threshold": 0.38474537404032855,
+        "threshold": 0.38474537404032677,
         "true_negatives": 1980,
         "false_positives": 0,
         "false_negatives": 0,
@@ -312,8 +223,8 @@
         "rows": 2000
       },
       "selected_max_depth": 8,
-      "calibration_coefficient": 3.395477912514354,
-      "calibration_intercept": -0.6732802258637276,
+      "calibration_coefficient": 3.3954779125143295,
+      "calibration_intercept": -0.6732802258637324,
       "reliability": "high",
       "oof_pr_auc_raw": 0.9999999999999999,
       "global_feature_importance": [
@@ -376,7 +287,7 @@
     },
     "OSF": {
       "label_column": "OSF",
-      "threshold": 0.35015499380458426,
+      "threshold": 0.3501549938045846,
       "sampling": {
         "original_positive": 77,
         "added_positive": 223,
@@ -387,11 +298,11 @@
       "metrics": {
         "pr_auc": 1.0,
         "roc_auc": 1.0,
-        "brier": 0.000136689804835504,
+        "brier": 0.00013668980483550047,
         "precision": 1.0,
         "recall": 1.0,
         "f2": 1.0,
-        "threshold": 0.35015499380458426,
+        "threshold": 0.3501549938045846,
         "true_negatives": 1979,
         "false_positives": 0,
         "false_negatives": 0,
@@ -401,8 +312,8 @@
         "rows": 2000
       },
       "selected_max_depth": 8,
-      "calibration_coefficient": 2.9382852728410302,
-      "calibration_intercept": -2.725596322471597,
+      "calibration_coefficient": 2.938285272841075,
+      "calibration_intercept": -2.7255963224716275,
       "reliability": "high",
       "oof_pr_auc_raw": 0.9946138657305147,
       "global_feature_importance": [
@@ -510,22 +421,7 @@
     {
       "target": "overall",
       "model": "hist_gradient_boosting",
-      "oof_pr_auc_raw": 0.8523402398125318
-    },
-    {
-      "target": "TWF",
-      "model": "logistic_regression",
-      "oof_pr_auc_raw": 0.09516751148736131
-    },
-    {
-      "target": "TWF",
-      "model": "decision_tree",
-      "oof_pr_auc_raw": 0.07161128999888164
-    },
-    {
-      "target": "TWF",
-      "model": "hist_gradient_boosting",
-      "oof_pr_auc_raw": 0.058437606362669675
+      "oof_pr_auc_raw": 0.840160633790742
     },
     {
       "target": "HDF",
@@ -555,7 +451,7 @@
     {
       "target": "PWF",
       "model": "hist_gradient_boosting",
-      "oof_pr_auc_raw": 0.983608305274972
+      "oof_pr_auc_raw": 0.927214362344337
     },
     {
       "target": "OSF",
@@ -570,7 +466,7 @@
     {
       "target": "OSF",
       "model": "hist_gradient_boosting",
-      "oof_pr_auc_raw": 0.9980146957113887
+      "oof_pr_auc_raw": 0.9902116186654616
     }
   ],
   "shap_feature_importance": [
@@ -660,94 +556,6 @@
       "feature": "type_H",
       "display_name": "产品类型 H",
       "mean_abs_shap": 9.644271920024291e-05,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 1,
-      "feature": "tool_wear_min",
-      "display_name": "刀具磨损",
-      "mean_abs_shap": 0.2983877231828936,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 2,
-      "feature": "wear_torque_product",
-      "display_name": "磨损扭矩乘积",
-      "mean_abs_shap": 0.06483847763933284,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 3,
-      "feature": "power_w",
-      "display_name": "功率",
-      "mean_abs_shap": 0.038079819225798256,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 4,
-      "feature": "torque_nm",
-      "display_name": "扭矩",
-      "mean_abs_shap": 0.03509484176984817,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 5,
-      "feature": "rotational_speed_rpm",
-      "display_name": "旋转速度",
-      "mean_abs_shap": 0.02742583877256675,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 6,
-      "feature": "process_temperature_k",
-      "display_name": "工艺温度",
-      "mean_abs_shap": 0.015420788176294825,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 7,
-      "feature": "temperature_difference_k",
-      "display_name": "温差",
-      "mean_abs_shap": 0.01319090673186258,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 8,
-      "feature": "air_temperature_k",
-      "display_name": "空气温度",
-      "mean_abs_shap": 0.010310110133621993,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 9,
-      "feature": "type_M",
-      "display_name": "产品类型 M",
-      "mean_abs_shap": 0.0029651599251107547,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 10,
-      "feature": "type_L",
-      "display_name": "产品类型 L",
-      "mean_abs_shap": 0.0015392549104453416,
-      "sample_size": 100
-    },
-    {
-      "target": "TWF",
-      "rank": 11,
-      "feature": "type_H",
-      "display_name": "产品类型 H",
-      "mean_abs_shap": 8.565036297557635e-05,
       "sample_size": 100
     },
     {
@@ -1016,15 +824,16 @@
     }
   ],
   "environment": {
-    "python": "3.13.15",
-    "platform": "Windows-11-10.0.26200-SP0",
-    "scikit_learn": "1.9.1",
-    "pandas": "3.0.5",
-    "numpy": "2.5.2",
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "scikit_learn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.3.5",
     "shap": "0.54.1"
   },
   "notes": [
     "RNF is not modeled because it is generated as a random failure.",
+    "TWF is not modeled in v4 because its v3 precision was too low for deployment.",
     "Machine failure is normalized to the logical OR of all five mode labels before splitting.",
     "Mode models use training-fold-only uniform replication to 300 positives.",
     "Test data never participates in sampling, calibration, or threshold selection.",

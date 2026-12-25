@@ -266,6 +266,7 @@ class ModelBundle:
                 for code in MODE_CODES
                 if self.targets[code].reliability == "low"
             ],
+            "disabled_modes": ["TWF"],
             "unpredictable_modes": ["RNF"],
             "top_factors": top_factors,
             "mode_top_factors": mode_top_factors,
@@ -279,4 +280,12 @@ def load_bundle(path: str | Path) -> ModelBundle:
     bundle = joblib.load(path)
     if not isinstance(bundle, ModelBundle):
         raise TypeError("The artifact is not a ModelBundle.")
+    # The v3 bundle was trained with scikit-learn 1.9.x, where
+    # LogisticRegression no longer stores ``multi_class``. Older runtime
+    # versions still read that attribute in predict_proba. Restoring the
+    # historical default keeps the frozen artifact usable without retraining.
+    for target in bundle.targets.values():
+        calibrator = getattr(target, "calibrator", None)
+        if calibrator is not None and not hasattr(calibrator, "multi_class"):
+            calibrator.multi_class = "ovr"
     return bundle
