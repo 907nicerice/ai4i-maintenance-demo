@@ -110,7 +110,7 @@ def request(prompt, data, record):
         + "/chat/completions"
     )
     body = {
-        "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"),
+        "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"),
         "temperature": 0,
         "response_format": {"type": "json_object"},
         "messages": [
@@ -118,6 +118,8 @@ def request(prompt, data, record):
             {"role": "user", "content": json.dumps(clean(data), ensure_ascii=False)},
         ],
     }
+    if body["model"] == "deepseek-flash":
+        body["thinking"] = {"type": "disabled"}
     for attempt in range(3):
         try:
             r = httpx.post(

@@ -94,10 +94,15 @@ TIMEOUT = {PRED: 60, SEARCH: 5, SCORE: 2}
 
 
 class Agent:
-    def __init__(self, live=False, directory=None, use_v3=False):
+    def __init__(self, live=False, directory=None, use_v3=False, demo_llm=False):
+        if demo_llm and live:
+            raise ValueError("正式评估与示例卡联调互斥")
+        use_v3 = use_v3 or demo_llm
         self.tools = Tools(live, use_v3)
-        self.live = live
+        self.live = live or demo_llm
         mode = "live" if live else ("v3" if use_v3 else "mock")
+        if demo_llm:
+            mode = "deepseek-demo"
         self.directory = (directory or ROOT / "runtime") / mode
         self.directory.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.directory / "memory.db", check_same_thread=False)

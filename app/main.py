@@ -1,3 +1,4 @@
+import hmac
 import os
 import uuid
 
@@ -13,14 +14,27 @@ st.set_page_config(
     page_icon=":material/precision_manufacturing:",
 )
 live = os.getenv("AI4I_MODE", "v3")
-if live not in ("mock", "v3", "live"):
-    st.error("AI4I_MODE 仅支持 mock、v3 或 live")
+if live not in ("mock", "v3", "live", "deepseek-demo"):
+    st.error("AI4I_MODE 仅支持 mock、v3、deepseek-demo 或 live")
     st.stop()
+
+if live in ("live", "deepseek-demo"):
+    if not os.getenv("DEEPSEEK_API_KEY"):
+        st.error("请先配置 DEEPSEEK_API_KEY。")
+        st.stop()
+    access = os.getenv("AI4I_ACCESS_CODE")
+    if access:
+        entered = st.sidebar.text_input("演示访问码", type="password")
+        if not hmac.compare_digest(entered.encode(), access.encode()):
+            st.info("输入演示访问码后可使用 DeepSeek。")
+            st.stop()
 
 
 @st.cache_resource
 def get_agent(mode):
-    return Agent(live=mode == "live", use_v3=mode == "v3")
+    return Agent(
+        live=mode == "live", use_v3=mode == "v3", demo_llm=mode == "deepseek-demo"
+    )
 
 
 try:
@@ -41,6 +55,8 @@ with st.sidebar:
         if live == "mock"
         else "随机森林 v3 · 示例知识库 · 离线规划"
         if live == "v3"
+        else "随机森林 v3 · 示例知识库 · DeepSeek"
+        if live == "deepseek-demo"
         else "正式模型 · 本地知识库 · DeepSeek"
     )
     if st.button("新建会话", icon=":material/add:", use_container_width=True):
@@ -67,6 +83,8 @@ with st.sidebar:
     st.caption("会话 " + state.session[:8])
 
 st.title("设备风险分析")
+if live == "deepseek-demo":
+    st.info("DeepSeek 联调 · v3 真实预测，检查卡为示例。此模式仅用于联调。")
 if live == "v3":
     st.info("已接入 A 的五个 v3 随机森林。检查卡为联调示例，任务由本地规则规划。")
 if live == "mock":
@@ -109,7 +127,12 @@ st.caption(
     "上次请求 · " + last["text"] + "　 |　 " + str(last["events"][-1]["ms"]) + " ms"
 )
 if last["error"] and last["error"] != "CONFIRM_RANGE":
-    st.error(last["answer"])
+    st.error(
+        {
+            "HTTP_401": "DeepSeek 鉴权失败（401），请更新密钥。",
+            "HTTP_402": "DeepSeek 账户余额不足（402）。",
+        }.get(last["error"], last["answer"])
+    )
 results = last["results"]
 p = results.get(PRED)
 if last["outside"]:
