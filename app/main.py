@@ -7,6 +7,9 @@ import streamlit as st
 from src.agent.graph import Agent
 from src.agent.samples import samples
 from src.agent.tools import LABELS, NAMES, PRED, SCORE, SEARCH
+from src.config import load_runtime_settings
+
+load_runtime_settings()
 
 st.set_page_config(
     page_title="AI4I · 设备维护",
@@ -131,6 +134,20 @@ if last["error"] and last["error"] != "CONFIRM_RANGE":
         {
             "HTTP_401": "DeepSeek 鉴权失败（401），请更新密钥。",
             "HTTP_402": "DeepSeek 账户余额不足（402）。",
+            "HTTP_400": "DeepSeek 请求格式或模型名称无效（400）。",
+            "HTTP_403": "DeepSeek API 拒绝访问（403）：密钥无权限，或当前网络不在平台允许的网络内。",
+            "HTTP_404": "DeepSeek 接口地址或模型不存在（404）。",
+            "HTTP_429": "DeepSeek 请求过于频繁（429），请稍后重试。",
+            "HTTP_500": "DeepSeek 服务端错误（500），重试后仍失败。",
+            "HTTP_502": "DeepSeek 服务端错误（502），重试后仍失败。",
+            "HTTP_503": "DeepSeek 服务暂时不可用（503），重试后仍失败。",
+            "LLM_UNAVAILABLE": "无法连接 DeepSeek API，请检查网络、接口地址和超时设置。",
+            "LLM_TRUNCATED": "DeepSeek 回答被截断（达到输出上限）。",
+            "LLM_EMPTY": "DeepSeek 返回了空内容。",
+            "INVALID_JSON": "DeepSeek 返回的内容不是合法 JSON。",
+            "UNVERIFIED_ANSWER": "DeepSeek 回答未通过工具证据校验，已拒绝展示，请重试。",
+            "INVALID_BASE_URL": "DEEPSEEK_BASE_URL 格式无效。",
+            "INSECURE_BASE_URL": "DEEPSEEK_BASE_URL 必须使用 HTTPS（本机测试地址除外）。",
         }.get(last["error"], last["answer"])
     )
 results = last["results"]
@@ -164,6 +181,12 @@ if p:
 answer, trace, logs = st.tabs(["分析结果", "执行计划与耗时", "脱敏日志"])
 with answer:
     if not last["error"]:
+        if live in ("live", "deepseek-demo"):
+            st.caption(
+                "DeepSeek API 调用成功 · 返回模型 "
+                + str(last.get("model", "unknown"))
+                + " · 概率、检查卡和优先级均来自工具证据"
+            )
         st.text(last["answer"])
     if SCORE in results:
         with st.expander("优先级分值构成"):

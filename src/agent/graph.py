@@ -11,7 +11,16 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
-from .planner import Fault, Intent, blocked, clean, compose, extract, plan
+from .planner import (
+    Fault,
+    Intent,
+    blocked,
+    build_evidence,
+    clean,
+    compose,
+    extract,
+    plan,
+)
 from .tools import (
     LABELS,
     NAMES,
@@ -190,7 +199,7 @@ class Agent:
             return
         intent = plan(
             s["text"],
-            bool(s.get("previous")),
+            s.get("previous"),
             self.live,
             lambda raw: self.record(s, raw),
         )
@@ -329,8 +338,23 @@ class Agent:
                 raise Fault(error)
 
     def answer(self, s):
-        sections = report(s["results"], s["outside"], s["intent"]["modes"])
-        s["answer"] = compose(sections, self.live, lambda raw: self.record(s, raw))
+        if self.live:
+            sections = {}
+            evidence = build_evidence(
+                s["results"],
+                s["outside"],
+                s["intent"]["fields"],
+                s["text"],
+            )
+        else:
+            sections = report(s["results"], s["outside"], s["intent"]["modes"])
+            evidence = None
+        s["answer"] = compose(
+            sections,
+            self.live,
+            lambda raw: self.record(s, raw),
+            evidence=evidence,
+        )
 
     def ask(self, text, session, form=None, confirmed=False):
         state = {
