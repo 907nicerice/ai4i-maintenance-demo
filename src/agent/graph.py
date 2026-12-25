@@ -408,6 +408,8 @@ class Agent:
             )
         evidence = build_evidence(s["results"], s["outside"], s["intent"]["fields"], s["text"]) if self.live else None
         s["answer"] = compose(sections, self.live, lambda raw: self.record(s, raw), evidence=evidence)
+        if self.live and "安全" in sections:
+            s["answer"] += "\n\n" + sections["安全"]
 
     def ask(self, text, session, form=None, confirmed=False):
         state = {
