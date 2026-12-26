@@ -10,7 +10,6 @@ KEYS = (
     "DEEPSEEK_BASE_URL",
     "DEEPSEEK_MODEL",
     "AI4I_MODE",
-    "AI4I_ACCESS_CODE",
 )
 
 
@@ -35,7 +34,6 @@ def test_streamlit_secrets_bridge(monkeypatch):
             "DEEPSEEK_BASE_URL": "https://example.test/v1",
             "DEEPSEEK_MODEL": "example-model",
             "AI4I_MODE": "deepseek-demo",
-            "AI4I_ACCESS_CODE": "access-from-secrets",
         },
     )
     load_runtime_settings()
@@ -43,7 +41,6 @@ def test_streamlit_secrets_bridge(monkeypatch):
     assert os.environ["DEEPSEEK_BASE_URL"] == "https://example.test/v1"
     assert os.environ["DEEPSEEK_MODEL"] == "example-model"
     assert os.environ["AI4I_MODE"] == "deepseek-demo"
-    assert os.environ["AI4I_ACCESS_CODE"] == "access-from-secrets"
 
 
 def test_environment_wins_over_secrets(monkeypatch):

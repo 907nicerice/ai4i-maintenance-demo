@@ -43,4 +43,4 @@ print(result["rid"], result["steps"], result["results"], result["answer"], resul
 
 ## 环境变量
 
-`DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`、`AI4I_MODE`、`AI4I_ACCESS_CODE`；可选 `DEEPSEEK_THINKING`、`DEEPSEEK_REASONING_EFFORT`、`DEEPSEEK_TIMEOUT_SECONDS`、`DEEPSEEK_MAX_TOKENS`。`app/main.py` 与云端入口都先用 `src/config.py` 把 `st.secrets` 中的同名键桥接到进程环境，已有环境变量优先。Secrets 不打印、不写日志、不落盘。
+`DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`、`AI4I_MODE`；可选 `DEEPSEEK_THINKING`、`DEEPSEEK_REASONING_EFFORT`、`DEEPSEEK_TIMEOUT_SECONDS`、`DEEPSEEK_MAX_TOKENS`。`app/main.py` 与云端入口都先用 `src/config.py` 把 `st.secrets` 中的同名键桥接到进程环境，已有环境变量优先。Secrets 不打印、不写日志、不落盘。

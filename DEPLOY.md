@@ -36,7 +36,6 @@ streamlit run streamlit_app.py
 ```toml
 AI4I_MODE = "live"
 DEEPSEEK_API_KEY = "sk-你的密钥"
-AI4I_ACCESS_CODE = "独立的演示访问码"
 # 可选，默认如下
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 DEEPSEEK_MODEL = "deepseek-flash"

@@ -1,4 +1,3 @@
-import hmac
 import os
 import uuid
 
@@ -23,12 +22,6 @@ if live == "live":
     if not os.getenv("DEEPSEEK_API_KEY"):
         st.error("请先配置 DEEPSEEK_API_KEY。")
         st.stop()
-    access = os.getenv("AI4I_ACCESS_CODE")
-    if access:
-        entered = st.sidebar.text_input("演示访问码", type="password")
-        if not hmac.compare_digest(entered.encode(), access.encode()):
-            st.info("输入演示访问码后可使用 DeepSeek。")
-            st.stop()
 
 
 @st.cache_resource

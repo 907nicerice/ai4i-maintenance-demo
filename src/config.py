@@ -123,7 +123,6 @@ TOP_LEVEL_KEYS = (
     "DEEPSEEK_BASE_URL",
     "DEEPSEEK_MODEL",
     "AI4I_MODE",
-    "AI4I_ACCESS_CODE",
 )
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-flash"
@@ -167,7 +166,6 @@ def load_runtime_settings() -> None:
                 ("api_key", "DEEPSEEK_API_KEY"),
                 ("base_url", "DEEPSEEK_BASE_URL"),
                 ("model", "DEEPSEEK_MODEL"),
-                ("access_code", "AI4I_ACCESS_CODE"),
                 ("mode", "AI4I_MODE"),
             ):
                 try:
