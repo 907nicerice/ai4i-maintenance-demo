@@ -15,6 +15,15 @@ def test_page(monkeypatch, tmp_path):
     assert not result["error"]
     assert [step["tool"] for step in result["steps"]] == ["search_maintenance_sop"]
     assert result["results"]["predict_maintenance_risk"]["predicted_modes"] == ["OSF"]
+    app.radio[0].set_value("仅自然语言").run()
+    app.text_area[0].set_value("你怎么得到的判断")
+    next(b for b in app.button if b.label == "运行分析").click().run()
+    explanation = app.session_state["last"]
+    assert not app.exception and not explanation["error"] and not explanation["steps"]
+    assert "OSF（过载）" in explanation["answer"]
+    assert "各项贡献" in explanation["answer"]
+    next(b for b in app.button if b.label == "查看判断依据").click().run()
+    assert app.session_state["last"]["answer"] == explanation["answer"]
     app.radio[0].set_value("CSV 样本").run()
     next(b for b in app.button if b.label == "运行分析").click().run()
     assert not app.exception and app.metric[0].value == "6.00%"

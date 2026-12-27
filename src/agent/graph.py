@@ -37,6 +37,8 @@ class State(TypedDict, total=False):
     pending: dict
     previous: dict
     previous_outside: list
+    previous_priority: dict
+    explain_previous: bool
     device: dict
     steps: list
     results: dict
@@ -107,6 +109,38 @@ CHECK_FOLLOW_UP_PATTERN = re.compile(
     r"(?:(?:那(?:么)?|接下来|根据(?:刚才|上次|上一轮|上一次)的?预测结果)[，,\s]*)?"
     r"(?:我)?(?:应该|需要|要)?(?:先)?(?:检查|排查|核对)什么[？?。\s]*"
 )
+EXPLAIN_FOLLOW_UP = "你怎么得到的判断"
+EXPLAIN_FOLLOW_UP_PATTERN = re.compile(
+    r"(?:(?:那(?:么)?|所以)[，,\s]*)?(?:请(?:你)?|你)?"
+    r"(?:怎么(?:得出|得到)(?:的|这个|该|上述|上次的)?(?:判断|结论|结果)"
+    r"|(?:怎么|如何)判断的?|为什么(?:这么|这样|会这么)?判断"
+    r"|(?:这个|刚才的|上次的)?(?:判断|结论|预警)的?依据(?:是|是什么)?"
+    r"|(?:判断|预警)依据(?:是什么|有哪些)?)[？?。！!\s]*"
+)
+
+
+def explain_prediction(results, outside):
+    prediction = results[PRED]
+    lines = [f"判断来自同一会话的 {prediction['model_version']} 模型输出。"]
+    for title, risk in [("总体故障", prediction["overall"])] + [
+        (f"{mode['code']}（{NAMES[mode['code']]}）", mode)
+        for mode in prediction["modes"]
+    ]:
+        status = "触发预警" if risk["alert"] else "未触发预警"
+        comparison = f"{title}概率 {risk['probability']:.2%}"
+        if risk.get("threshold") is not None:
+            comparison += f"，预警阈值 {risk['threshold']:.2%}"
+        lines.append(f"{comparison}，{status}。")
+    factors = prediction["overall"].get("top_factors", [])
+    if factors:
+        kind = "全局特征重要性" if prediction.get("explanation_method") == "global_importance_fallback" else "总体模型的主要影响因素"
+        lines.append(f"{kind}包括{'、'.join(factors)}。这些因素体现模型关联，故障原因还需现场核实。")
+    if outside:
+        lines.append(f"上次输入的{'、'.join(outside)}超出训练数据范围，预测置信度较低。")
+    if score := results.get(SCORE):
+        parts = "、".join(f"{LABELS[key]} {value:.2f} 分" for key, value in score["contributions"].items())
+        lines.append(f"维护优先级为 {score['level']}，总分 {score['score']:.2f}。各项贡献为{parts}。")
+    return "\n\n".join(lines)
 
 
 class Agent:
@@ -215,11 +249,14 @@ class Agent:
     def planner(self, s):
         if blocked(s["text"]):
             raise Fault("INJECTION_BLOCKED")
-        if not s["form"] and CHECK_FOLLOW_UP_PATTERN.fullmatch(s["text"]):
+        explain = EXPLAIN_FOLLOW_UP_PATTERN.fullmatch(s["text"])
+        check = not s["form"] and CHECK_FOLLOW_UP_PATTERN.fullmatch(s["text"])
+        if explain or check:
             if not s.get("previous"):
                 s["answer"] = "当前会话还没有预测结果。请先选「设备表单」或「CSV 样本」并运行分析，再追问检查建议。"
                 raise Fault("NO_HISTORY")
-            s["intent"] = Intent(tools=[SEARCH], reuse=True).model_dump()
+            s["explain_previous"] = bool(explain)
+            s["intent"] = Intent(tools=[] if explain else [SEARCH], reuse=True).model_dump()
             return
         waiting = s.get("pending", {})
         s["pending"] = {}
@@ -289,6 +326,12 @@ class Agent:
         s["intent"] = intent.model_dump()
 
     def validate(self, s):
+        if s.get("explain_previous"):
+            s["results"][PRED] = s["previous"]
+            s["outside"] = s.get("previous_outside", [])
+            if s.get("previous_priority"):
+                s["results"][SCORE] = s["previous_priority"]
+            return
         i = Intent(**s["intent"])
         if not i.tools:
             s["answer"] = "该请求与设备故障预测、检查流程或维护优先级计算无关，不调用工具。"
@@ -399,7 +442,9 @@ class Agent:
                     summary = out
                 s["results"][name] = out
                 if name == PRED:
-                    s.update(previous=out, device=args, previous_outside=s["outside"])
+                    s.update(previous=out, device=args, previous_outside=s["outside"], previous_priority={})
+                if name == SCORE and PRED in s["results"]:
+                    s["previous_priority"] = out
             except TimeoutError:
                 error = "TOOL_TIMEOUT"
             except Fault as e:
@@ -411,6 +456,9 @@ class Agent:
                 raise Fault(error)
 
     def answer(self, s):
+        if s.get("explain_previous"):
+            s["answer"] = explain_prediction(s["results"], s["outside"])
+            return
         sections = report(s["results"], s["outside"], s["intent"]["modes"])
         if s.get("retrieval_injection_blocked"):
             sections["安全"] = (
@@ -429,6 +477,7 @@ class Agent:
             "session": session,
             "form": clean(form or {}),
             "confirmed": confirmed,
+            "explain_previous": False,
             "rid": uuid.uuid4().hex,
             "results": {},
             "steps": [],

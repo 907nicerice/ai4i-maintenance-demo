@@ -3,7 +3,7 @@ import uuid
 
 import streamlit as st
 
-from src.agent.graph import CHECK_FOLLOW_UP, Agent, report
+from src.agent.graph import CHECK_FOLLOW_UP, EXPLAIN_FOLLOW_UP, Agent, report
 from src.agent.samples import samples
 from src.agent.tools import LABELS, NAMES, PRED, SCORE, SEARCH
 
@@ -95,19 +95,28 @@ run = st.button("运行分析", type="primary", icon=":material/play_arrow:")
 follow = state.get("has_prediction", False) and st.button(
     "追问上次结果：先检查什么？", icon=":material/forum:"
 )
+explain = state.get("has_prediction", False) and st.button("查看判断依据")
 last = state.get("last")
 confirm = False
-if last and last["error"] == "CONFIRM_RANGE" and not run:
+if last and last["error"] == "CONFIRM_RANGE" and not (run or follow or explain):
     st.warning(last["answer"])
     st.json(last["pending"]["intent"]["fields"])
     confirm = st.button("确认以上数据并继续")
-if run or confirm or follow:
-    label = "正在检索上次预测对应的排查卡…" if follow else "正在执行计划…"
+if run or confirm or follow or explain:
+    label = (
+        "正在整理上次判断依据…" if explain
+        else "正在检索上次预测对应的排查卡…" if follow
+        else "正在执行计划…"
+    )
     with st.spinner(label):
+        request = (
+            EXPLAIN_FOLLOW_UP if explain else CHECK_FOLLOW_UP if follow
+            else "确认上次数据" if confirm else question
+        )
         state.last = agent.ask(
-            CHECK_FOLLOW_UP if follow else "确认上次数据" if confirm else question,
+            request,
             state.session,
-            {} if follow or confirm else fields,
+            {} if explain or follow or confirm else fields,
             confirmed=confirm,
         )
         if PRED in state.last["results"]:
