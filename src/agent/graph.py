@@ -1,4 +1,5 @@
 import json
+import re
 import sqlite3
 import threading
 import time
@@ -101,6 +102,11 @@ def report(results, outside, requested_modes):
 LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=6)
 TIMEOUT = {PRED: 60, SEARCH: 5, SCORE: 2}
+CHECK_FOLLOW_UP = "根据上次预测结果，应该先检查什么？"
+CHECK_FOLLOW_UP_PATTERN = re.compile(
+    r"(?:(?:那(?:么)?|接下来|根据(?:刚才|上次|上一轮|上一次)的?预测结果)[，,\s]*)?"
+    r"(?:我)?(?:应该|需要|要)?(?:先)?(?:检查|排查|核对)什么[？?。\s]*"
+)
 
 
 class Agent:
@@ -209,6 +215,12 @@ class Agent:
     def planner(self, s):
         if blocked(s["text"]):
             raise Fault("INJECTION_BLOCKED")
+        if not s["form"] and CHECK_FOLLOW_UP_PATTERN.fullmatch(s["text"]):
+            if not s.get("previous"):
+                s["answer"] = "当前会话还没有预测结果。请先选「设备表单」或「CSV 样本」并运行分析，再追问检查建议。"
+                raise Fault("NO_HISTORY")
+            s["intent"] = Intent(tools=[SEARCH], reuse=True).model_dump()
+            return
         waiting = s.get("pending", {})
         s["pending"] = {}
         if (
@@ -239,7 +251,7 @@ class Agent:
             return
         intent = plan(
             s["text"],
-            bool(s.get("previous")),
+            s.get("previous"),
             self.live,
             lambda raw: self.record(s, raw),
         )

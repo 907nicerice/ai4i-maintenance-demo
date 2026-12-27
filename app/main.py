@@ -3,7 +3,7 @@ import uuid
 
 import streamlit as st
 
-from src.agent.graph import Agent
+from src.agent.graph import CHECK_FOLLOW_UP, Agent, report
 from src.agent.samples import samples
 from src.agent.tools import LABELS, NAMES, PRED, SCORE, SEARCH
 
@@ -88,22 +88,30 @@ question = st.text_area(
     height=85,
 )
 if fields:
-    st.caption("设备和费用参数以左侧为准。追问或补充缺失字段时请选择「仅自然语言」。")
+    st.caption("设备和费用参数以左侧为准。可切换到「仅自然语言」输入自己的追问。")
+elif not state.get("has_prediction"):
+    st.caption("要追问上次结果，请先在本会话完成一次设备分析。")
 run = st.button("运行分析", type="primary", icon=":material/play_arrow:")
+follow = state.get("has_prediction", False) and st.button(
+    "追问上次结果：先检查什么？", icon=":material/forum:"
+)
 last = state.get("last")
 confirm = False
 if last and last["error"] == "CONFIRM_RANGE" and not run:
     st.warning(last["answer"])
     st.json(last["pending"]["intent"]["fields"])
     confirm = st.button("确认以上数据并继续")
-if run or confirm:
-    with st.spinner("正在执行计划…"):
+if run or confirm or follow:
+    label = "正在检索上次预测对应的排查卡…" if follow else "正在执行计划…"
+    with st.spinner(label):
         state.last = agent.ask(
-            question if not confirm else "确认上次数据",
+            CHECK_FOLLOW_UP if follow else "确认上次数据" if confirm else question,
             state.session,
-            fields if not confirm else {},
+            {} if follow or confirm else fields,
             confirmed=confirm,
         )
+        if PRED in state.last["results"]:
+            state.has_prediction = True
     st.rerun()
 
 if not last:
@@ -118,7 +126,12 @@ st.caption(
     "上次请求 · " + last["text"] + "　 |　 " + str(last["events"][-1]["ms"]) + " ms"
 )
 if last["error"] and last["error"] != "CONFIRM_RANGE":
-    st.error(last["answer"])
+    hints = {
+        "LLM_UNAVAILABLE": "DeepSeek 暂时未响应。可在当前页面重试，继续使用本会话的预测结果。",
+        "INVALID_JSON": "DeepSeek 返回格式异常，请在当前页面重试。",
+        "UNVERIFIED_ANSWER": "DeepSeek 的答复未通过证据校验。下方可查看已完成的工具结果。",
+    }
+    st.error(hints.get(last["error"], last["answer"]))
 results = last["results"]
 p = results.get(PRED)
 if last["outside"]:
@@ -153,6 +166,9 @@ answer, trace, logs = st.tabs(["分析结果", "执行计划与耗时", "脱敏�
 with answer:
     if not last["error"]:
         st.text(last["answer"])
+    elif any(e["tool"] == "answer" for e in last["events"]) and results:
+        st.caption("已完成的工具结果")
+        st.text("\n\n".join(report(results, last["outside"], []).values()))
     if SCORE in results:
         with st.expander("优先级分值构成"):
             for k, v in results[SCORE]["contributions"].items():
